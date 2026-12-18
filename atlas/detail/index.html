@@ -108,6 +108,7 @@
    <section class="detail-section" id="atlas-landscape" hidden>
     <div class="detail-section-heading"><h2>Modification landscape</h2><a href="/atlas/tutorial/#protein-map">About this map</a></div>
     <div id="atlas-protein-viewer"></div><details id="atlas-figure-export" class="figure-export"></details>
+    <p id="site-record-action" hidden><a></a> · All reports at this position, other modifications and conservation</p>
     <details class="figure-export" id="site-record"><summary>Selected site evidence record</summary>
       <select data-identity aria-label="Reported site identity" hidden></select><p data-status role="status">Select a reported position on the protein map.</p>
       <div data-body hidden><dl><dt>Atlas sequence</dt><dd data-atlas></dd><dt>UniProt release sequence</dt><dd data-uniprot></dd><dt>Same-coordinate check</dt><dd data-agreement></dd><dt data-numbering-label hidden>UniProt coordinate translation</dt><dd id="site-numbering" data-numbering hidden></dd><dt>Peptide evidence</dt><dd data-peptides></dd><dt>AlphaFold confidence</dt><dd data-confidence></dd></dl>
@@ -387,6 +388,14 @@
   function applyAtlasSelection(selection) {
     updateRecord(selection.position);
     updateConservation(selection.site,atlasProteinViewer?.getSequence() || '');
+    const action = document.getElementById('site-record-action');
+    action.hidden = !selection.site;
+    if (selection.site) {
+      const link = action.querySelector('a');
+      link.href = '/atlas/site/?' + new URLSearchParams({id: ATLAS_ACCESSION, site: selection.position});
+      link.textContent = 'Open site record for ' + (selection.site.mapped && !selection.site.mismatch
+        ? selection.site.residue + selection.position : 'position ' + selection.position);
+    }
     updateNearby(selection.site,atlasProteinViewer?.getSequence() || '');
     atlasStructure.select(selection);
     atlasContacts.select(selection.site, atlasProteinViewer?.getSequence() || '');

@@ -1,0 +1,38 @@
+.residue-record { padding-block: 1.25rem 3rem; overflow-wrap: anywhere; }
+.residue-record [hidden] { display: none; }
+.residue-record header, .residue-record .sr-toolbar, .sr-actions, #sr-neighbors, #sr-counts {
+  display: flex; justify-content: space-between; align-items: center; gap: .65rem; flex-wrap: wrap;
+}
+.residue-record header { margin-block: 1rem; }
+.residue-record h1 { margin: 0; font-size: 1.8rem; }
+.residue-record h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
+.residue-record p { margin: .45rem 0; }
+.residue-record small { display: block; line-height: 1.5; margin-top: .65rem; color: #475e70; }
+.residue-record button, .residue-record select, .sr-actions a {
+  border: 1px solid #aec5d2; color: #17567c; background: white; padding: .42rem .65rem;
+  border-radius: .25rem; font: inherit; line-height: 1.3; cursor: pointer;
+}
+.residue-record button:hover, .sr-actions a:hover { background: #ecf5fa; }
+.sr-overview, .sr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+.sr-overview { background: #eff6fa; padding: 1rem; }
+#sr-counts { margin: 0 0 .6rem; justify-content: flex-start; gap: 1.5rem; }
+#sr-counts dd { font-weight: 600; font-size: 1.35rem; margin: 0; }
+.residue-record code { color: #1d4055; font-size: clamp(.94rem, 3vw, 1.13rem); letter-spacing: .05em; padding: 0; background: transparent; }
+.residue-record mark { background: #f9d47d; color: #183444; padding: .1em; font-weight: bold; }
+#sr-neighbors { padding-block: .7rem; }
+.residue-record section:not(.sr-overview) { border-top: 1px solid #c6d7e0; padding-block: 1rem; }
+.residue-record .table-scroll { overflow-x: auto; }
+#sr-evidence td { vertical-align: top; min-width: 6rem; max-width: 22rem; }
+#sr-evidence td:nth-child(2) { font-family: monospace; min-width: 11rem; }
+#sr-sources li { margin-bottom: .5rem; }
+@media (max-width: 760px) {
+  .sr-overview, .sr-grid { grid-template-columns: minmax(0,1fr); gap: .7rem; }
+  .sr-actions { font-size: .875rem; }
+  #sr-counts { gap: .8rem; }
+}
+.residue-record section.sr-overview { padding: 1rem; }
+.residue-record .sr-toolbar select { width: auto; }
+.residue-record .sr-toolbar { margin-bottom: .5rem; }
+.residue-record .sr-toolbar h2 { margin: 0; }
+.residue-record header > div:first-child { flex: 1 1 27rem; }
+.residue-record .sr-actions { justify-content: flex-start; }

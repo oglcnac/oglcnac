@@ -158,7 +158,7 @@
       if(clear)detail.set('ambiguity','unambiguous');
       const link = '/atlas/detail/?'+detail+(mut?'#atlas-publications':'#site-record');
       const siteName=/^[A-Z]$/.test(aa)?aa+pos:'Position '+pos+(aa?' (reported: '+aa+')':'');
-      return [{text:id,href:link},{text:siteName,render:cell=>compare.cellRenderer(cell,{id,pos,aa,species:organism,name:siteName,link})},speciesName(organism),counts[index-4],counts[index],{text:review?.get(row)[1]??'—',sortNumber:review?.get(row)[1]??null},pdbCount(row)];
+      return [{text:id,href:link},{text:siteName,render:cell=>compare.cellRenderer(cell,{id,pos,aa,species:organism,name:siteName,link:'/atlas/site/?'+new URLSearchParams({id,site:pos,aa:aa||'',species:organism})})},speciesName(organism),counts[index-4],counts[index],{text:review?.get(row)[1]??'—',sortNumber:review?.get(row)[1]??null},pdbCount(row)];
     }),{preserveState:true});
     suggestionRows=matches;showPossible();
     find('status').textContent = matches.length.toLocaleString()+(matches.length===1?' reported site entry.':' reported site entries.')+' Peptide outcomes reflect records meeting the method and assignment filters.';
