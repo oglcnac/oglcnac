@@ -109,6 +109,113 @@
     }
     if (!pmids.length) add(el('sources'),'li','No PMID reported.');
   }
+  async function alignments(seq,report,shard) {
+    const response = await fetch('/static/data/residue-windows/'+shard+'.json?v='+report.atlas_revision);
+    if (!response.ok) return;
+    const data = await response.json(), item = data.proteins[id], sites = item?.sites[pos];
+    if (!sites?.length || !report.sequence_sha256 || item.sha256!==report.sequence_sha256) return;
+    const reference = ('.....'+seq+'.....').slice(pos-1,pos+10);
+    const source = [species(report.records[0]),id,pos,reference];
+    for (const [name,gene,position,window] of [source,...sites]) {
+      const tr = add(el('alignments'),'tr');
+      add(tr,'td',name.replaceAll('_',' '));
+
+      const code = add(add(tr,'td'),'code');
+      add(tr,'td',position || 'Gap');
+      add(tr,'td',gene);
+      for (let j=0;j<11;j++) {
+        const cell = add(code,j===5?'mark':'span',window[j]);
+        if (window[j]!==reference[j]) cell.className='sr-difference';
+      }
+    }
+    el('align-note').textContent='Ensembl Compara '+data.release+' · One-to-one alignments projected onto the Atlas sequence. Positions use the aligned Ensembl proteins and can differ from UniProt numbering. Insertions are omitted. A dash marks a gap and a dot marks a sequence end.';
+    report.compara = {release:data.release,columns:['species','identifier','position','window'],reference:source,orthologs:sites};
+    el('msa').hidden=false;
+  }
+  function variants(seq,report) {
+    if (!report.records.every(r=>species(r)==='human')) return;
+    el('variants').hidden=false;
+    const status = el('variant-status'),button = el('lookup');
+    const endpoint = 'https://www.ebi.ac.uk/proteins/api/variation/'+encodeURIComponent(id)+'?format=json&location='+Math.max(1,pos-5)+'-'+Math.min(seq.length,pos+5);
+    function render() {
+      const list = report.variants.substitutions.filter(r=>!el('same').checked || r.position===pos);
+      el('changes').replaceChildren();
+      for (const r of list) {
+        const tr = add(el('changes'),'tr');
+        add(tr,'td',r.change+(r.position===pos?' · same site':''));
+        add(tr,'td',r.conditions.join(' · ') || 'Not specified');
+        const td = add(tr,'td');
+        for (const ref of r.references) {
+          const url = ref.startsWith('RCV')?'https://www.ncbi.nlm.nih.gov/clinvar/'+ref+'/':
+            'https://web.expasy.org/variant_pages/'+ref+'.html';
+          link(td,ref,url); td.append(' ');
+        }
+      }
+      el('variant-table').hidden=!list.length;
+      status.textContent=list.length?list.length+' matching substitutions.':'No matching substitutions in this response.';
+    }
+    let local=true;
+    async function snapshotVariants() {
+      status.textContent='Checking the Atlas snapshot…';
+      try {
+        const res=await fetch('/static/data/atlas-variants.json?v=a65aca46ff885561'+report.atlas_revision);
+        if (!res.ok) throw Error('Snapshot unavailable');
+        const item=(await res.json())[id];
+        if (!item || !report.sequence_sha256 || item.sha256!==report.sequence_sha256 || !item.sites.includes(pos)) {
+          status.textContent='This position is outside the verified local snapshot. Try a live lookup.';
+          return;
+        }
+        report.variants={source:'Atlas snapshot of EMBL-EBI',endpoint:item.endpoint,retrieved:item.retrieved,
+          response_sha256:item.response_sha256,substitutions:item.substitutions.filter(r=>Math.abs(r.position-pos)<=5)
+            .sort((a,b)=>Math.abs(a.position-pos)-Math.abs(b.position-pos))};
+        el('same').onchange=render;
+        el('variant-origin').textContent='Atlas snapshot · '+item.retrieved+' · Human proteins with low-throughput or mutagenesis evidence.';
+        render();
+      } catch {
+        status.textContent='The local snapshot could not be loaded.';
+      } finally {
+        local=false;
+        button.disabled=false;
+        button.textContent='Look up live at EMBL-EBI';
+      }
+    }
+    button.onclick=async()=>{
+      button.disabled=true;
+      if (local) return snapshotVariants();
+      el('same').disabled=true;
+      status.textContent='Checking the EMBL-EBI reference sequence…';
+      const controller = new AbortController(), timer=setTimeout(()=>controller.abort(),30000);
+      try {
+        const res=await fetch(endpoint,{headers:{Accept:'application/json'},referrerPolicy:'no-referrer',signal:controller.signal});
+        if (!res.ok) throw Error('Lookup failed');
+        const data=await res.json();
+        if (data.accession!==id || data.sequence!==seq || Number(data.taxid)!==9606) {
+          status.textContent='Live sequence mismatch. No live variants added.';
+          return;
+        }
+        const substitutions=[];
+        for (const f of data.features) {
+          const p=Number(f.begin),alt=f.alternativeSequence;
+          if (f.type!=='VARIANT' || !Number.isInteger(p) || p<1 || p>seq.length || Number(f.end)!==p ||
+              Math.abs(p-pos)>5 || f.wildType!==seq[p-1] || !/^[ACDEFGHIKLMNPQRSTVWY]$/.test(alt) || alt===f.wildType) continue;
+          const refs=(f.xrefs||[]).filter(x=>(x.name==='ClinVar' && /^RCV\d+$/.test(x.id)) ||
+            (x.name==='UniProt' && /^VAR_\d+$/.test(x.id))).map(x=>x.id);
+          if (!refs.length) continue;
+          substitutions.push({position:p,change:f.wildType+p+alt,references:[...new Set(refs)],
+            conditions:[...new Set((f.association||[]).map(a=>a.name).filter(Boolean))]});
+        }
+        substitutions.sort((a,b)=>Math.abs(a.position-pos)-Math.abs(b.position-pos));
+        report.variants={endpoint,retrieved:new Date().toISOString(),substitutions};
+        el('same').onchange=render;
+        el('variant-origin').textContent='Live EMBL-EBI response · '+report.variants.retrieved;
+        render();
+        button.hidden=true;
+      } catch {
+        status.textContent='Variant lookup unavailable. Retry or check ';
+        link(status,'UniProt','https://www.uniprot.org/uniprotkb/'+id+'/entry');
+      } finally { clearTimeout(timer); button.disabled=false; el('same').disabled=false; }
+    };
+  }
   async function main() {
     if (!id || !pos) return unavailable('Choose an accession and a reported protein position.');
     const all = (await D.loadAtlasRecordsForAccessions([id])).filter(r => r.accession === id &&
@@ -167,6 +274,8 @@
       showPTMs(ptms,seq,report);
       el('ortholog').textContent = 'No verified human–mouse comparison available for this site.';
       await showPair(pairs,seq,report).catch(()=>{});
+      variants(seq,report);
+      await alignments(seq,report,shard).catch(()=>{});
     }
     el('export').onclick = () => {
       const a = document.createElement('a');

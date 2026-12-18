@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Explore one reported O-GlcNAc site, its experimental evidence, UniProt modifications and human–mouse sequence conservation.">
   <meta name="twitter:image" content="https://oglcnac.org/static/img/social-card.png?v=e4829d02aa49ae39">
 
-  <link rel="stylesheet" href="/static/css/atlas-residue.css?v=043041b2dd1cd18d">
+  <link rel="stylesheet" href="/static/css/atlas-residue.css?v=eca494f87895ae26">
   <link rel="stylesheet" href="/static/css/app.css?v=7d10ac9388184f8d">
   <script src="/static/js/site-ui.js?v=c77918483a2ce6ec" defer></script>
 
@@ -108,6 +108,25 @@
         <small>Human–mouse pairs from <a href="https://www.informatics.jax.org/downloads/reports/HOM_MouseHumanSequence.rpt">MGI, The Jackson Laboratory</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), aligned to Atlas sequences. A conserved residue alone does not establish modification or function.</small>
       </section>
     </div>
+    <details id="sr-msa" hidden>
+      <summary>Compare aligned residues across species</summary>
+      <div class="table-scroll" role="region" aria-label="Ortholog sequences" tabindex="0">
+        <table class="table"><thead><tr><th>Species</th><th>Aligned window ±5</th><th>Position</th><th>Identifier</th></tr></thead><tbody id="sr-alignments"></tbody></table>
+      </div>
+      <small id="sr-align-note"></small>
+    </details>
+    <details id="sr-variants" hidden>
+      <summary>Explore human variants in ClinVar and UniProt</summary>
+      <p>Explore substitutions within five residues. Atlas checks its local snapshot first. A live lookup sends the protein accession and coordinate range to EMBL-EBI. A reported condition does not establish a causal effect or a change in O-GlcNAcylation.</p>
+      <button id="sr-lookup">Check snapshot</button>
+      <label><input type="checkbox" id="sr-same"> Same site only</label>
+      <p id="sr-variant-status" role="status"></p>
+      <div class="table-scroll" id="sr-variant-table" hidden tabindex="0" role="region" aria-label="Reported substitutions">
+        <table class="table"><thead><tr><th>Substitution</th><th>Reported conditions</th><th>Source records</th></tr></thead><tbody id="sr-changes"></tbody></table>
+      </div>
+      <small id="sr-variant-origin"></small>
+      <small>EMBL-EBI Proteins API · Only single amino acid substitutions with ClinVar or UniProt references are shown. Check individual records for current interpretations.</small>
+    </details>
     <section>
       <h2>Experimental evidence</h2>
       <p>Each row is an Atlas record. Repeated reports may describe the same experiment.</p>
@@ -141,7 +160,7 @@
 <script src="/static/js/static-data.js?v=baa6963a27330284"></script>
 <script src="/static/js/atlas-evidence.js?v=fc21498d75752500"></script>
 <script src="/static/js/protein-features.js?v=a709207736011337"></script>
-<script src="/static/js/atlas-residue-page.js?v=86a31e3219c32478"></script>
+<script src="/static/js/atlas-residue-page.js?v=4a395ea68d50ce21"></script>
 
 </body>
 </html>

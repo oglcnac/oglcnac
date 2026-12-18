@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Check O-GlcNAc site lists against Atlas, compare evidence and explore sequence motifs in your browser.">
   <meta name="twitter:image" content="https://oglcnac.org/static/img/social-card.png?v=e4829d02aa49ae39">
 
-  <link rel="stylesheet" href="/static/css/batch-sites.css?v=85d72a3d6e574bc9">
+  <link rel="stylesheet" href="/static/css/batch-sites.css?v=61248644b303b30e">
   <link rel="stylesheet" href="/static/css/app.css?v=7d10ac9388184f8d">
   <script src="/static/js/site-ui.js?v=c77918483a2ce6ec" defer></script>
 
@@ -116,6 +116,23 @@
     <p id="bs-note"></p>
     <div class="bs-scroll" id="bs-logo" tabindex="0" role="region" aria-label="Sequence frequency logo"></div>
     <p>Letter height shows the observed fraction at each offset. Position 0 is the reported site. Sample size varies at sequence ends. The logo describes this selection without testing enrichment.</p>
+    <details id="bs-stats">
+      <summary>Test enrichment against a background</summary>
+      <p>Compare all unique verified inputs of one species with the full set of eligible sites. Display filters do not change this test. Use your complete measured site list as the background when available.</p>
+      <div class="bs-actions">
+        <label>Species <select id="bs-species"></select></label>
+        <label>Background <select id="bs-universe"><option value="atlas">Verified Atlas sites</option><option value="own">My measured sites</option></select></label>
+        <button id="bs-run">Run enrichment</button>
+        <button id="bs-stats-csv" disabled>Save statistics</button>
+      </div>
+      <div id="bs-custom" hidden><label for="bs-background">Paste the complete background, including the tested sites. Use the same two columns, up to 30,000 rows.</label>
+        <textarea id="bs-background" rows="4" maxlength="1200000"></textarea></div>
+      <p id="bs-info" role="status"></p>
+      <div class="bs-scroll" id="bs-output" hidden tabindex="0" role="region" aria-label="Enrichment tests">
+        <table><thead><tr><th>Annotation</th><th>Input</th><th>Background</th><th>Fold</th><th>One-sided P</th><th>BH adjusted P</th></tr></thead><tbody id="bs-tests"></tbody></table>
+      </div>
+      <p>Counts show positive annotations over sites with available data. Fold compares these fractions. Fisher’s exact test checks for overrepresentation. Benjamini–Hochberg adjustment covers the testable rows in this run. A dash marks an undefined value or an untestable comparison. Sites on the same protein may be correlated. Interpret these exploratory results with care.</p>
+    </details>
     <small id="bs-version"></small>
   </div>
 </div></main>
@@ -140,7 +157,8 @@
 
 <script src="/static/hexnac-quest/vendor/papaparse.min.js?v=ac889c7a0c70f5bd"></script>
 <script src="/static/js/static-data.js?v=baa6963a27330284"></script>
-<script src="/static/js/batch-sites.js?v=1f86582c298f9597"></script>
+<script src="/static/js/site-enrichment.js?v=bf09b35245247e9e"></script>
+<script src="/static/js/batch-sites.js?v=06ffa90f310002f4"></script>
 
 </body>
 </html>

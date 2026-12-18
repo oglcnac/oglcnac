@@ -28,3 +28,8 @@
 .bs-swipe { display: none; }
 @media(max-width: 900px) { .bs-swipe { display: block; margin: .4rem 0; } }
 @media(max-width: 480px) { .batch-sites form button { font-size: .83rem; padding-inline: .35rem; } }
+#bs-stats { padding-block: .8rem; border-block: 1px solid #cadae2; }
+#bs-stats summary { font-weight: 600; }
+#bs-custom { margin-top: .8rem; }
+#bs-tests td:first-child, #bs-output th:first-child { position: static; white-space: normal; min-width: 8rem; }
+#bs-output th:first-child { position: sticky; left: auto; }

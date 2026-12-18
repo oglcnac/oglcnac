@@ -184,6 +184,67 @@
   };
   $('frequency').onclick = ()=>save('site-frequencies.csv',Papa.unparse(frequencies));
   $('svg').onclick = ()=>save('site-motif.svg',new XMLSerializer().serializeToString($('logo').firstChild),'image/svg+xml');
+  let statistics = [];
+  function resetTest() {
+    $('stats-csv').disabled = true;
+    $('output').hidden = true;
+    $('info').textContent = '';
+    $('custom').hidden = $('universe').value!=='own';
+  }
+  function setupTests(data) {
+    resetTest();
+    const choices = new Set(rows.filter(r=>r.data).map(r=>r.data.species));
+    $('species').replaceChildren();
+    for (const name of choices) add($('species'),'option',name).value=name;
+    $('run').disabled = !choices.size;
+    if (!choices.size) $('info').textContent='No verified input sites.';
+    $('run').onclick = ()=>{
+      resetTest();
+      const species = $('species').value;
+      const selected = rows.filter(r=>r.data?.species===species).map(r=>r.data);
+      const universe = new Map();
+      const key = r=>r.accession+':'+r.position;
+      let exclusions='';
+      if ($('universe').value==='own') {
+        const input = parse($('background').value);
+        if (!input.length || input.length>30000) {
+          $('info').textContent='Enter 1 to 30,000 background rows.'; return;
+        }
+        annotate(input,data);
+        for (const r of input) if (r.data?.species===species) universe.set(key(r.data),r.data);
+        exclusions = (input.length-universe.size)+' background rows excluded (duplicates, other species or unverified). ';
+      } else {
+        for (const group of data.index.values()) {
+          for (const r of group) {
+            if (r.species===species && r.sequence_check==='verified' &&
+                data.sequences[r.accession]?.[Number(r.position)-1]===r.residue &&
+                group.filter(x=>x.residue===r.residue).length===1) universe.set(key(r),r);
+          }
+        }
+      }
+      const missing = selected.filter(r=>!universe.has(key(r)));
+      if (missing.length || universe.size<=selected.length) {
+        $('info').textContent=exclusions+(missing.length?missing.length+' input sites missing from background.':'Include additional verified background sites.');
+        return;
+      }
+      statistics = SiteEnrichment(selected,[...universe.values()]);
+      $('info').textContent=selected.length+' input sites · '+universe.size+' background sites. '+exclusions;
+      $('tests').replaceChildren();
+      const fmt = n=>n===null?'—':n===0?'0':n.toPrecision(3);
+      for (const t of statistics) {
+        const tr = add($('tests'),'tr','');
+        for (const value of [t.label,t.k+'/'+t.n,t.K+'/'+t.N,fmt(t.fold),fmt(t.p),fmt(t.q)]) add(tr,'td',value);
+      }
+      $('output').hidden=false;
+      $('stats-csv').disabled=false;
+    };
+  }
+  $('species').onchange=$('universe').onchange=$('background').oninput=resetTest;
+  $('stats-csv').onclick=()=>save('enrichment.csv',Papa.unparse(statistics.map(t=>({
+    species:$('species').value,background:$('universe').value,annotation:t.label,
+    input_positive:t.k,input_assessed:t.n,background_positive:t.K,background_assessed:t.N,
+    fold:t.fold,p:t.p,bh_adjusted_p:t.q,source_sha256:digest
+  }))));
   function clearResults() {
     generation++;
     $('results').hidden = true;
@@ -224,6 +285,7 @@
       if (rev!==generation) return;
       annotate(list,data);
       rows=list;
+      setupTests(data);
       $('filter').value='all'; $('sort').value='line';
       $('version').textContent='Atlas table SHA-256 · '+digest.slice(0,16)+'… · Sequence snapshot '+(data.date || 'undated');
       $('results').hidden=false;

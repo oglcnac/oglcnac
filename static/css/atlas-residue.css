@@ -36,3 +36,18 @@
 .residue-record .sr-toolbar h2 { margin: 0; }
 .residue-record header > div:first-child { flex: 1 1 27rem; }
 .residue-record .sr-actions { justify-content: flex-start; }
+.residue-record details { border-top: 1px solid #c6d7e0; padding: .85rem 0; }
+.residue-record summary { cursor: pointer; font-weight: 600; color: #17567c; }
+.residue-record details table { margin-top: .75rem; }
+#sr-alignments code { white-space: nowrap; font-family: monospace; letter-spacing: .16em; }
+#sr-alignments .sr-difference { color: #962e15; font-weight: bold; text-decoration: underline; }
+#sr-changes td:first-child { min-width: 9rem; }
+#sr-changes td:nth-child(2) { min-width: 12rem; }
+#sr-variants label { margin-left: .6rem; }
+#sr-msa table { overflow-wrap: normal; word-break: normal; }
+#sr-msa th, #sr-msa td { white-space: nowrap; }
+#sr-msa td:first-child { min-width: 7rem; white-space: normal; }
+@media(max-width: 600px) {
+  #sr-msa th, #sr-msa td { padding: .45rem; font-size: .81rem; }
+  #sr-alignments code { letter-spacing: .08em; font-size: .9rem; }
+}
