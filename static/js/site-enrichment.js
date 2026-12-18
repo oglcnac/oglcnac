@@ -40,5 +40,5 @@
     return results;
   }
   if (typeof module!=='undefined') module.exports={tail,calculate};
-  else root.SiteEnrichment=calculate;
+  else { root.SiteEnrichment=calculate; root.SiteUpperTail=tail; }
 })(globalThis);

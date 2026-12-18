@@ -145,6 +145,7 @@
     </details>
     <section id="atlas-structure" aria-labelledby="atlas-structure-title" style="margin-block:1.75rem;border-top:1px solid #d6dfe7;padding-top:1rem">
       <h3 id="atlas-structure-title">Predicted 3D structure</h3>
+      <p><a id="spatial-analysis" href="/analysis/spatial/">Compare distances between reported sites</a></p>
       <p>Explore a reported site in its AlphaFold model. The local confidence score (pLDDT) describes the predicted coordinates.</p>
       <p data-evidence></p>
       <button type="button" data-load disabled>Load 3D structure</button>
@@ -186,7 +187,7 @@
   </div>
  </div>
 </section>
-<script src="/static/js/static-data.js?v=baa6963a27330284"></script>
+<script src="/static/js/static-data.js?v=d888c0b0a6f95ce5"></script>
 <script src="/static/js/table-utils.js?v=52ae1342a27b639b"></script>
 <script src="/static/js/record-view.js?v=1574981bf6a1022e"></script>
 <script src="/static/js/atlas-site-record.js?v=d7a011ec6b56d19e"></script>
@@ -250,6 +251,7 @@
     if(label && data.release?.name)label.textContent=data.release.name;
   }).catch(()=>{});
 
+  if(ATLAS_ACCESSION) document.getElementById("spatial-analysis").href="/analysis/spatial/?id="+encodeURIComponent(ATLAS_ACCESSION);
   const atlasStructure = OglcnacStructure.create(document.getElementById("atlas-structure"), ATLAS_ACCESSION);
   function peptideDescriptor(record) {
     const peptide = record.peptide_seq || "";

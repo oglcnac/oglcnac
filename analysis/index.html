@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="/static/css/app.css?v=7d10ac9388184f8d">
   <script src="/static/js/site-ui.js?v=c77918483a2ce6ec" defer></script>
   <script defer src="/static/js/prediction-core.js?v=3023b34f6ca34c7a"></script>
-  <script defer src="/static/js/static-data.js?v=baa6963a27330284"></script>
+  <script defer src="/static/js/static-data.js?v=d888c0b0a6f95ce5"></script>
   <script defer src="/static/js/workbench-core.js?v=b1b16c5f649d7c63"></script>
   <script defer src="/static/js/table-utils.js?v=52ae1342a27b639b"></script>
   <script defer src="/static/js/atlas-tools.js?v=00a301f800c4aaa5"></script>
@@ -89,7 +89,11 @@
   <div class="container workbench-intro-grid">
     <div><h1>O-GlcNAc Workbench</h1>
       <p class="page-lead">Predict sites and compare Atlas and OGT-PIN evidence. Your sequences stay in your browser.</p>
-      <p><a href="/analysis/sites/"><strong>Annotate a list of sites →</strong></a> Compare Atlas evidence and explore sequence motifs.</p></div>
+      <p><a href="/analysis/sites/"><strong>Annotate a list of sites →</strong></a> Compare Atlas evidence and explore sequence motifs.</p>
+      <div class="button-row"><a class="button button-secondary" href="/analysis/compare/">Compare datasets</a>
+        <a class="button button-secondary" href="/analysis/pathways/">GO &amp; Reactome</a>
+        <a class="button button-secondary" href="/analysis/spatial/">Spatial analysis</a>
+        <a class="button button-secondary" href="/ogt-pin/network/">Interaction network</a></div></div>
   </div>
 </section>
 <section id="workbench-preparation" class="content-section" hidden><div class="container"><div class="preparation-panel"><div class="detail-section-heading"><h2>Prepare Atlas sequences</h2><a href="/atlas/collections/">My collections</a></div><p>Use exact Atlas sequences with the human or mouse model. Check which sequences were found and review the FASTA input before running the analysis.</p><p id="preparation-status" role="status"></p><div id="preparation-actions" class="atlas-tool-actions"></div><button type="button" id="preparation-retry" hidden>Retry sequence preparation</button><details class="preparation-outcomes"><summary>All requested proteins and preparation outcomes</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Sequence preparation outcomes"><table id="preparation_table" class="table"><thead><tr><th>Accession</th><th>Species</th><th>Sequence length</th><th>Preparation outcome</th></tr></thead><tbody></tbody></table></div></details></div></div></section>

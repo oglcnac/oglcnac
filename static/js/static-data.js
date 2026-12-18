@@ -355,6 +355,7 @@
       const manifest=await loadJson('/static/data/site-context-v1/partners/manifest.json?v=8dd47dbc507ccc0b');
       return loadJson('/static/data/site-context-v1/partners/'+accessionBucket(accession)+'.json?v='+manifest.source_sha256+manifest.pin_sha256);
     },
+    accessionBucket,
     loadAtlasProjection,
     resolveAtlasAccessions,
     loadAtlasRecords,
