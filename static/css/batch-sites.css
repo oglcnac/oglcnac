@@ -1,0 +1,30 @@
+.batch-sites { padding-block: 1.2rem 4rem; color: #193649; }
+.batch-sites h1 { margin: 1rem 0 .3rem; font-size: clamp(1.6rem, 4vw, 2rem); }
+.batch-sites h2 { font-size: 1.2rem; margin: 1rem 0 .35rem; }
+.batch-sites p { margin: .5rem 0 .8rem; max-width: 90ch; }
+.batch-sites form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; background: #eff6fa; padding: 1rem; }
+.batch-sites form > div { min-width: 0; }
+.batch-sites form p { margin-top: 0; }
+.batch-sites textarea { width: 100%; margin-top: .4rem; min-height: 9rem; font: 1rem/1.45 monospace; padding: .5rem; }
+.batch-sites input { display: block; width: 100%; margin-block: .25rem .6rem; }
+.bs-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .85rem; }
+.bs-actions h2 { margin: 0 auto 0 0; }
+.batch-sites button, .batch-sites select, .batch-sites textarea { border: 1px solid #94afbf; border-radius: .25rem; background: white; color: #164969; }
+.batch-sites button, .batch-sites select { cursor: pointer; width: auto; font: inherit; padding: .45rem .6rem; }
+.batch-sites button:hover, .batch-sites .bs-primary { background: #165579; color: white; }
+.batch-sites button:disabled { opacity: .55; cursor: default; }
+.bs-scroll { overflow: auto; max-height: 32rem; border: 1px solid #cadae2; }
+.batch-sites table { width: 100%; font-size: .89rem; border-spacing: 0; border-collapse: separate; }
+.batch-sites th, .batch-sites td { background: white; padding: .55rem; text-align: center; border-bottom: 1px solid #dae5eb; }
+.batch-sites th { position: sticky; top: 0; background: #174f70; color: white; z-index: 2; }
+.batch-sites tr > :first-child { text-align: left; position: sticky; left: 0; white-space: nowrap; z-index: 1; }
+.batch-sites th:first-child { z-index: 3; }
+.batch-sites td:nth-child(2) { min-width: 8rem; }
+.batch-sites details { margin: .8rem 0 1.25rem; }
+.batch-sites summary { cursor: pointer; color: #14577c; }
+#bs-logo svg { display: block; width: 100%; max-width: 960px; margin: auto; }
+#bs-status { font-weight: 600; }
+@media(max-width: 760px) { .batch-sites form { grid-template-columns: 1fr; gap: .6rem; } .bs-actions { font-size: .9rem; } }
+.bs-swipe { display: none; }
+@media(max-width: 900px) { .bs-swipe { display: block; margin: .4rem 0; } }
+@media(max-width: 480px) { .batch-sites form button { font-size: .83rem; padding-inline: .35rem; } }
