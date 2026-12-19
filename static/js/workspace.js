@@ -2,6 +2,9 @@
   'use strict';
   const tool=location.pathname.split('/')[2];
   const fields={
+    candidates:['selection','species','term','residue','multiple','conserved','resolved','cluster','shared','rare','interface','condition','minPapers','minIdentity','minAligned','minPTMs','maxPapers','sort'],
+    similar:['seed','species','term','residue','sequence','confidence','conservation','regions','ptms','methods','exclude','maxResults'],
+    bias:['species','term','matched','sort'],
     peptides:['input','acc','il'], replication:['input','species','minimum','ltp','clear'],
     regions:['input','species','terms','background'], crosstalk:['input','species','kind','distance','nonzero'],
     sites:['bs-list','bs-filter','bs-sort','bs-width'], quantitative:['data','fc','q','filter'],
@@ -15,7 +18,7 @@
     return node;
   }
   const button=(p,label,action)=>{const b=add(p,'button',label);b.type='button';b.onclick=action;};
-  const version=fetch('/static/data/analysis-version.json?v=ec126a928c9635cb').then(r=>r.json()).catch(()=>null);
+  const version=fetch('/static/data/analysis-version.json?v=b9401ef5618c2e4d').then(r=>r.json()).catch(()=>null);
   function store(method,key){
     return new Promise((resolve,reject)=>{
       const request=indexedDB.open('atlas-workspace',1);
@@ -122,13 +125,14 @@
     if(!valid(r)||r.tool!==tool)throw Error();
     if(tool==='compare')while($('inputs').children.length<r.settings.length/2)$('another').click();
     controls().forEach((c,i)=>c[prop(c)]=r.settings[i]);
+    window.dispatchEvent(new Event('settings-restored'));
     name.value=r.title;
     banner.textContent='Inputs restored. Run again to refresh results. Reapply any result filters.'+
       (current?.revision===r.revision?'':' The data version may have changed.');
   }
   window.addEventListener('load',()=>{
     const attempt=()=>restore().catch(()=>banner.textContent='Saved analysis unavailable on this device.');
-    if(['peptides','replication','regions','crosstalk'].includes(tool)&&$('run').disabled)
+    if(['peptides','replication','regions','crosstalk','candidates','similar','bias'].includes(tool)&&$('run').disabled)
       window.addEventListener('analysis-ready',attempt,{once:true});
     else attempt();
   });

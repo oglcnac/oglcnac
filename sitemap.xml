@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://oglcnac.org/</loc></url>
   <url><loc>https://oglcnac.org/analysis/</loc></url>
+  <url><loc>https://oglcnac.org/analysis/bias/</loc></url>
+  <url><loc>https://oglcnac.org/analysis/candidates/</loc></url>
   <url><loc>https://oglcnac.org/analysis/compare/</loc></url>
   <url><loc>https://oglcnac.org/analysis/crosstalk/</loc></url>
   <url><loc>https://oglcnac.org/analysis/evidence/</loc></url>
@@ -10,6 +12,7 @@
   <url><loc>https://oglcnac.org/analysis/quantitative/</loc></url>
   <url><loc>https://oglcnac.org/analysis/regions/</loc></url>
   <url><loc>https://oglcnac.org/analysis/replication/</loc></url>
+  <url><loc>https://oglcnac.org/analysis/similar/</loc></url>
   <url><loc>https://oglcnac.org/analysis/sites/</loc></url>
   <url><loc>https://oglcnac.org/analysis/spatial/</loc></url>
   <url><loc>https://oglcnac.org/analysis/workspace/</loc></url>

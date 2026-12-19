@@ -74,6 +74,7 @@
     const links=$('links');links.replaceChildren();
     link(links,'Interaction record','/ogt-pin/detail/?id='+encodeURIComponent(active.id));
     const sites=lookup.get(active.id)||[];
+    link(links,'Study bias','/analysis/bias/?id='+encodeURIComponent(active.id));
     if(sites.length)link(links,sites.length+' Atlas site entries','/atlas/detail/?id='+encodeURIComponent(active.id));
     for(const site of sites.slice(0,4))siteLink(active.id,site)(links);
     table($('papers'),['Species','Method','Throughput','PMID','Source'],active.rows.map(r=>[r.ncbi_id_b,r.detection_method,r.analytic_throughput,c=>pub(c,r.pmid),r.source]));

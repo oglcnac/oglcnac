@@ -58,3 +58,19 @@
 .workspace-actions {display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin-block:1.25rem;padding-top:1rem;border-top:1px solid #ccdce1}
 .workspace-actions input {max-width:100%}
 #history section {border-top:1px solid #ccdce1;padding-block:1rem;overflow-wrap:anywhere}
+.explorer .choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.6rem 1rem;margin:.65rem 0}
+.explorer fieldset {min-width:0;border:1px solid #cedee5;margin:1rem 0;padding:.6rem 1rem}
+.explorer legend {font-weight:600;padding:0 .35rem}
+.explorer details {margin-block:.5rem}
+.explorer #table td:first-child {min-width:9rem}
+.explorer #distribution {max-width:46rem}
+.explorer #distribution meter {width:55%;margin-inline:.5rem}
+.explorer #selection {min-height:4rem}
+.explorer .choices label {overflow-wrap:anywhere}
+.explorer .choices input {margin-right:.4rem}
+.explorer .controls select {max-width:min(18rem,100%)}
+.explorer #measurements {overflow-wrap:anywhere}
+.explorer .controls label:has(select,input:not([type=checkbox])) {flex:1 1 12rem}
+.explorer .controls label :is(select,input:not([type=checkbox])) {width:100%;max-width:100%}
+.explorer .controls input[type=number] {max-width:9rem}
+.explorer .controls label:has(input[type=checkbox]) {align-self:center}

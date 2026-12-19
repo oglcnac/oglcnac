@@ -51,3 +51,11 @@
   #sr-msa th, #sr-msa td { padding: .45rem; font-size: .81rem; }
   #sr-alignments code { letter-spacing: .08em; font-size: .9rem; }
 }
+#profile {margin:1rem 0;border-block:1px solid #cedee5;padding:.65rem 0}
+#profile summary {cursor:pointer;font-weight:600;color:#15587d}
+#profile-content {overflow:auto;overflow-wrap:anywhere}
+#profile table {border-collapse:collapse;width:100%;font-size:.93rem}
+#profile :is(th,td) {text-align:left;padding:.48rem;border-bottom:1px solid #dae5ec}
+#profile meter {width:clamp(3rem,15vw,12rem);accent-color:#12777c}
+@media(max-width:560px){#profile :is(th,td){padding:.35rem;font-size:.82rem}#profile meter{display:block}}
+#profile thead th {overflow-wrap:normal}

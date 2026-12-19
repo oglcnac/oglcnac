@@ -1,7 +1,7 @@
 // One-time handoffs in the current tab. Never place user lists in a URL.
 window.ToolTransfer=(()=>{
-  const routes={replication:'/analysis/replication/',regions:'/analysis/regions/',crosstalk:'/analysis/crosstalk/',sites:'/analysis/sites/',compare:'/analysis/compare/',pathways:'/analysis/pathways/',network:'/ogt-pin/network/',spatial:'/analysis/spatial/'};
-  const labels={sites:'Site annotation & motif',replication:'Evidence across studies',regions:'Domain enrichment',crosstalk:'PTM crosstalk',compare:'Dataset comparison',pathways:'GO & Reactome',network:'OGT network',spatial:'Spatial analysis'};
+  const routes={candidates:'/analysis/candidates/',replication:'/analysis/replication/',regions:'/analysis/regions/',crosstalk:'/analysis/crosstalk/',sites:'/analysis/sites/',compare:'/analysis/compare/',pathways:'/analysis/pathways/',network:'/ogt-pin/network/',spatial:'/analysis/spatial/'};
+  const labels={sites:'Site annotation & motif',candidates:'Candidate explorer',replication:'Evidence across studies',regions:'Domain enrichment',crosstalk:'PTM crosstalk',compare:'Dataset comparison',pathways:'GO & Reactome',network:'OGT network',spatial:'Spatial analysis'};
   const key='atlas-transfer-v1';
   function read(){
     try{
@@ -13,11 +13,11 @@ window.ToolTransfer=(()=>{
     return null;
   }
   const incoming=read();
-  function mount(parent,get){
+  function mount(parent,get,allowed=null){
     parent.replaceChildren();
     const bar=document.createElement('div');bar.className='bar';bar.style.cssText='display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:.5rem 0';parent.append(bar);
     const select=document.createElement('select');select.style.width='auto';select.setAttribute('aria-label','Analysis destination');
-    for(const [value,name] of Object.entries(labels))if(routes[value]!==location.pathname)select.add(new Option(name,value));
+    for(const [value,name] of Object.entries(labels))if(routes[value]!==location.pathname&&(!allowed||allowed.includes(value)))select.add(new Option(name,value));
     const go=document.createElement('button'),message=document.createElement('small');
     go.type='button';go.textContent='Send selection';message.setAttribute('role','status');
     bar.append(select,go,message);
@@ -30,7 +30,7 @@ window.ToolTransfer=(()=>{
         const ids=[...new Set(payload.ids||sites.map(s=>s.split(' ')[0]))].filter(Boolean);
         if(!ids.length)throw Error('Select one or more entries first.');
         if(target==='spatial'&&ids.length!==1)throw Error('Select exactly one protein for spatial analysis.');
-        if(['sites','compare','regions','replication','crosstalk'].includes(target)){
+        if(['sites','candidates','compare','regions','replication','crosstalk'].includes(target)){
           const limit=target==='sites'?500:target==='compare'?10000:30000;
           if(!sites.length)throw Error('No reported site coordinates in this selection.');
           if(sites.length>limit)throw Error('Narrow the selection to '+limit+' sites or fewer.');
