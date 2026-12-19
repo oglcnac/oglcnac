@@ -209,7 +209,7 @@
     if(!isPeptide&&incoming)input.value=incoming.sites.join('\n');
     else if(!isPeptide&&params.get('id')&&params.get('site'))input.value=key(params.get('id'),params.get('site'));
     setStatus(isPeptide?Object.keys(sequences).length+' Atlas protein sequences available.':rows.length.toLocaleString()+' sequence-matched site entries available. Use one accession and site per line.');
-    btn.disabled=false;window.dispatchEvent(new Event('analysis-ready'));
+    btn.disabled=$('example').disabled=$('file').disabled=false;window.dispatchEvent(new Event('analysis-ready'));
     btn.onclick=()=>{
       reset();
       try{({peptides:mapPeptides,replication,regions,crosstalk})[tool]();}

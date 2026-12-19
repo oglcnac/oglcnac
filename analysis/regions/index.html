@@ -82,10 +82,10 @@
   <p>Test whether reported sites overlap annotated protein regions more often than expected.</p>
   <label>UniProt accession and site<textarea id="input" rows="3" placeholder="P12270 S111&#10;O15294 S3"></textarea></label>
   <div class="controls">
-    <label>Import list<input type="file" accept=".txt,.csv,.tsv" id="file"></label>
+    <label>Import list<input type="file" accept=".txt,.csv,.tsv" id="file" disabled></label>
     <label>Species<select id="species"><option value="">All species</option></select></label>
     <label>Terms<select id="terms"><option value="classes">Region classes</option><option value="names">Named domains and repeats</option></select></label>
-    <button id="example">Example</button><button class="primary" id="run">Test enrichment</button>
+    <button id="example" disabled>Example</button><button class="primary" id="run" disabled>Test enrichment</button>
   </div>
   <details><summary>Custom background and statistical method</summary>
     <label>Background including selected sites<textarea id="background" rows="4" placeholder="Default · all eligible reported sites of the same species"></textarea></label>
@@ -124,7 +124,7 @@
 <script src="/static/js/site-enrichment.js?v=825fddd66a464d2d"></script>
 <script src="/static/js/figure-builder.js?v=89389d4de0bb75bc"></script>
 <script src="/static/js/workspace.js?v=170288956960d46a"></script>
-<script src="/static/js/site-analyses.js?v=208b1a13f51db014"></script>
+<script src="/static/js/site-analyses.js?v=cb9579266c00af6d"></script>
 
 </body>
 </html>

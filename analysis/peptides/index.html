@@ -83,10 +83,10 @@
   <label>Peptides, one per line<textarea id="input" rows="5" placeholder="NIAIQSQFTRTK 6&#10;GIASTSDPPTANIKPTPVVSTPSK 10"></textarea></label>
   <small>Enter 4–100 standard amino acids, optionally followed by a one-based site offset separated by a space, tab or comma. Up to 100 lines. Without an offset all S, T and Y positions are candidates.</small>
   <div class="controls">
-    <label>Import text or CSV<input id="file" type="file" accept=".txt,.tsv,.csv"></label>
+    <label>Import text or CSV<input id="file" disabled type="file" accept=".txt,.tsv,.csv"></label>
     <label>Restrict to accession<input id="acc" placeholder="Optional"></label>
     <label><input type="checkbox" id="il"> Treat I and L as equivalent</label>
-    <button id="example">Example</button><button class="primary" id="run">Map peptides</button>
+    <button id="example" disabled>Example</button><button class="primary" id="run" disabled>Map peptides</button>
   </div>
   <p>Matches are relative to the Atlas sequence snapshot. Multiple placements, shared peptides and candidate residues are retained. A sequence match alone cannot localize a modification.</p>
   <p role="status" id="status">Checking Atlas release…</p>
@@ -121,7 +121,7 @@
 <script src="/static/js/site-enrichment.js?v=825fddd66a464d2d"></script>
 <script src="/static/js/figure-builder.js?v=89389d4de0bb75bc"></script>
 <script src="/static/js/workspace.js?v=170288956960d46a"></script>
-<script src="/static/js/site-analyses.js?v=208b1a13f51db014"></script>
+<script src="/static/js/site-analyses.js?v=cb9579266c00af6d"></script>
 
 </body>
 </html>

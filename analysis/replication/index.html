@@ -82,12 +82,12 @@
   <p>Check how often a site was reported and compare publications, methods and samples.</p>
   <label>UniProt accession and site<textarea id="input" rows="3" placeholder="P12270 S111&#10;O15294 S3"></textarea></label>
   <div class="controls">
-    <label>Import list<input type="file" accept=".txt,.csv,.tsv" id="file"></label>
+    <label>Import list<input type="file" accept=".txt,.csv,.tsv" id="file" disabled></label>
     <label>Species<select id="species"><option value="">All species</option></select></label>
     <label>Minimum papers<select id="minimum"><option>1</option><option>2</option><option>3</option><option>5</option></select></label>
     <label><input type="checkbox" id="ltp"> Low-throughput evidence</label>
     <label><input type="checkbox" id="clear"> Has unambiguous report</label>
-    <button id="example">Example</button><button class="primary" id="run">Review reports</button>
+    <button id="example" disabled>Example</button><button class="primary" id="run" disabled>Review reports</button>
   </div>
   <small>Leave the list blank to review all sequence-matched sites. Counts use distinct PMIDs, original sample labels and reported methods. Different papers may reuse a dataset. Experimental independence is not established.</small>
   <details><summary>How to interpret the counts</summary>
@@ -125,7 +125,7 @@
 <script src="/static/js/site-enrichment.js?v=825fddd66a464d2d"></script>
 <script src="/static/js/figure-builder.js?v=89389d4de0bb75bc"></script>
 <script src="/static/js/workspace.js?v=170288956960d46a"></script>
-<script src="/static/js/site-analyses.js?v=208b1a13f51db014"></script>
+<script src="/static/js/site-analyses.js?v=cb9579266c00af6d"></script>
 
 </body>
 </html>

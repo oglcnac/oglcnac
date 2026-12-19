@@ -82,12 +82,12 @@
   <p>Find other annotated modifications at or near reported O-GlcNAc sites.</p>
   <label>UniProt accession and site<textarea id="input" rows="3" placeholder="P12270 S111&#10;O15294 S3"></textarea></label>
   <div class="controls">
-    <label>Import list<input type="file" accept=".txt,.csv,.tsv" id="file"></label>
+    <label>Import list<input type="file" accept=".txt,.csv,.tsv" id="file" disabled></label>
     <label>Species<select id="species"><option value="">All species</option></select></label>
     <label>Modification<select id="kind"><option value="">All three types</option><option>phosphorylation</option><option>acetylation</option><option>ubiquitination</option></select></label>
     <label>Window<select id="distance"><option value="0">Same site</option><option value="5" selected>Within ±5</option><option value="10">Within ±10</option><option value="20">Within ±20</option></select></label>
     <label><input type="checkbox" id="nonzero"> Exclude same site</label>
-    <button id="example">Example</button><button class="primary" id="run">Find pairs</button>
+    <button id="example" disabled>Example</button><button class="primary" id="run" disabled>Find pairs</button>
   </div>
   <small>Leave the list blank to examine all sequence-matched sites. Offsets are UniProt position minus Atlas position. Co-location alone does not establish co-occurrence, competition or regulation. Spatial links open the protein in cross-modification mode.</small>
   <p role="status" id="status">Checking Atlas release…</p>
@@ -122,7 +122,7 @@
 <script src="/static/js/site-enrichment.js?v=825fddd66a464d2d"></script>
 <script src="/static/js/figure-builder.js?v=89389d4de0bb75bc"></script>
 <script src="/static/js/workspace.js?v=170288956960d46a"></script>
-<script src="/static/js/site-analyses.js?v=208b1a13f51db014"></script>
+<script src="/static/js/site-analyses.js?v=cb9579266c00af6d"></script>
 
 </body>
 </html>
