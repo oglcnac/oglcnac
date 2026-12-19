@@ -5,6 +5,22 @@
 })(typeof window === "undefined" ? globalThis : window, function (browser) {
   "use strict";
 
+  // Round axis ticks (1, 2 or 5 × 10^k) that always include both ends of the range.
+  // Interior ticks closer than 40% of a step to an end are dropped so labels never collide.
+  function niceTicks(start, end, maxCount = 5) {
+    start = Math.round(start); end = Math.round(end);
+    if (end <= start) return [start];
+    const span = end - start, rough = span / Math.max(1, maxCount - 1);
+    const power = 10 ** Math.floor(Math.log10(rough));
+    const step = Math.max(1, [1, 2, 5, 10].map(f => f * power).find(value => value >= rough));
+    const ticks = [start];
+    for (let value = Math.ceil(start / step) * step; value < end; value += step) {
+      if (value - start >= step * 0.4 && end - value >= step * 0.4) ticks.push(value);
+    }
+    ticks.push(end);
+    return ticks;
+  }
+
   function position(value) {
     const raw = String(value ?? "").trim();
     if (!/^\d+$/.test(raw)) return null;
@@ -179,11 +195,10 @@
       const candidates = evidenceModel.sites.filter(site => site.mapped);
       for (const candidate of candidates) svg.append(svgNode("rect", { x: x(candidate.position) - 1.5, y: candidate.position === selected ? 10 : 18, width: 3, height: candidate.position === selected ? 28 : 12, class: "protein-map-site" }));
       for (const pos of annotationPositions) svg.append(svgNode("circle", {cx:x(pos),cy:36,r:2.5,fill:"none",stroke:"#80512e","stroke-width":1.5}));
-      const count = length < 4 ? length : width < 450 ? 3 : 5;
-      for (let index = 0; index < count; index++) {
-        const coordinate = 1 + Math.round((length - 1) * index / Math.max(1, count - 1));
-        svg.append(svgNode("text", { x: x(coordinate), y: 54, "text-anchor": index === 0 ? "start" : index === count - 1 ? "end" : "middle" }, coordinate.toLocaleString()));
-      }
+      const overviewTicks = niceTicks(1, length, width < 450 ? 4 : 6);
+      overviewTicks.forEach((coordinate, index) => {
+        svg.append(svgNode("text", { x: x(coordinate), y: 54, "text-anchor": index === 0 ? "start" : index === overviewTicks.length - 1 ? "end" : "middle" }, coordinate.toLocaleString()));
+      });
       bindMap(svg, 1, length, 12, candidates);
     }
     function drawTracks() {
@@ -212,12 +227,11 @@
         const halfWidth = selectedLabel.getBBox().width / 2 + 2;
         selectedLabel.setAttribute("x", Math.max(halfWidth, Math.min(width - halfWidth, x(selected))));
       }
-      const ticks = Math.min(end - start + 1, width < 460 ? 3 : 5);
-      for (let index = 0; index < ticks; index++) {
-        const coordinate = start + Math.round((end - start) * index / Math.max(1, ticks - 1));
+      const trackTicks = niceTicks(start, end, width < 460 ? 4 : 6);
+      trackTicks.forEach((coordinate, index) => {
         svg.append(svgNode("line", { x1: x(coordinate), x2: x(coordinate), y1: axis, y2: axis + 4, class: "protein-map-axis" }));
-        svg.append(svgNode("text", { x: x(coordinate), y: height - 5, "text-anchor": index === 0 ? "start" : index === ticks - 1 ? "end" : "middle" }, coordinate.toLocaleString()));
-      }
+        svg.append(svgNode("text", { x: x(coordinate), y: height - 5, "text-anchor": index === 0 ? "start" : index === trackTicks.length - 1 ? "end" : "middle" }, coordinate.toLocaleString()));
+      });
       bindMap(svg, start, end, 14, candidates);
     }
     function drawContext() {
@@ -308,5 +322,5 @@
       destroy() { resize.disconnect(); browser.removeEventListener("popstate", onHistory); }
     };
   }
-  return { position, publications, assignments, sequenceFromFasta, summarize, create, copyText };
+  return { position, publications, assignments, sequenceFromFasta, summarize, create, copyText, niceTicks };
 });

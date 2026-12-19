@@ -39,6 +39,11 @@
     }
     return results;
   }
-  if (typeof module!=='undefined') module.exports={tail,calculate};
-  else { root.SiteEnrichment=calculate; root.SiteUpperTail=tail; }
+  // A probability that underflows to 0 in double precision is below ~1e-300, not zero.
+  function formatProbability(value,digits=3){
+    if (value===null||value===undefined||Number.isNaN(value)) return '—';
+    return value===0?'< 1e−300':Number(value).toPrecision(digits);
+  }
+  if (typeof module!=='undefined') module.exports={tail,calculate,formatProbability};
+  else { root.SiteEnrichment=calculate; root.SiteUpperTail=tail; root.SiteFormatProbability=formatProbability; }
 })(globalThis);

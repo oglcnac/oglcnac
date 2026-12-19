@@ -1,5 +1,7 @@
 (()=>{
   'use strict';
+  // Spreadsheet formula prefixes, matching table-utils.js: signed numbers stay numeric.
+  const FORMULA=/^(?![+-]+$)(?!\s*[+-](?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$)\s*[=+@-]/i;
   const tool=location.pathname.split('/')[2];
   const fields={
     structures:['input','models','contacts','partner'],
@@ -19,7 +21,7 @@
     return node;
   }
   const button=(p,label,action)=>{const b=add(p,'button',label);b.type='button';b.onclick=action;};
-  const version=fetch('/static/data/analysis-version.json?v=fb2167101f97d06e').then(r=>r.json()).catch(()=>null);
+  const version=fetch('/static/data/analysis-version.json?v=09cf617825a31ce4').then(r=>r.json()).catch(()=>null);
   function store(method,key){
     return new Promise((resolve,reject)=>{
       const request=indexedDB.open('atlas-workspace',1);
@@ -38,7 +40,7 @@
   function download(run,csv=false){
     const a=document.createElement('a');
     a.download=run.tool+'-'+run.date.slice(0,10)+(csv?'.csv':'.json');
-    const data=csv?Papa.unparse([run.headers,...run.values],{escapeFormulae:true}):JSON.stringify(run);
+    const data=csv?Papa.unparse([run.headers,...run.values],{escapeFormulae:FORMULA}):JSON.stringify(run);
     a.href=URL.createObjectURL(new Blob([data],{type:csv?'text/csv':'application/json'}));
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   }
@@ -84,6 +86,7 @@
     $('import-analysis').onchange=async e=>{
       try{
         const file=e.target.files[0];if(!file)return;
+        if(file.size>16e6){status.textContent='Choose an analysis file below 16 MB.';return;}
         const r=JSON.parse(await file.text());
         if(!valid(r))throw Error();
         await store('put',{...r,id:crypto.randomUUID()});await list();

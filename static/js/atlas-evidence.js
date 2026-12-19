@@ -48,14 +48,14 @@
   const requests=new Map();
   function json(path){if(!requests.has(path)){const task=browser.fetch(path).then(response=>{if(!response.ok)throw Error('Metadata unavailable');return response.json();}).catch(error=>{requests.delete(path);throw error;});requests.set(path,task);}return requests.get(path);}
   async function load(accession){
-    const manifest=await json('/static/data/atlas-enrichment/manifest.json?v=793bb5a59b42aab2');
+    const manifest=await json('/static/data/atlas-enrichment/manifest.json?v=9cbb8c8548e58b30');
     if(manifest.schema_version!==1||typeof manifest.revision!=='string')throw Error('Unsupported metadata snapshot');
     const version=encodeURIComponent(manifest.revision);
     const [publications,protein]=await Promise.allSettled([json(`/static/data/atlas-enrichment/publications.json?v=${version}`),json(`/static/data/atlas-enrichment/proteins/${bucket(accession)}.json?v=${version}`)]);
     return {manifest,publications:publications.status==='fulfilled'?publications.value.publications:{},publicationsState:publications.status==='fulfilled'?'ready':'unavailable',protein:protein.status==='fulfilled'?protein.value.proteins[accession]||null:null};
   }
   async function loadPublications(){
-    const manifest=await json('/static/data/atlas-enrichment/manifest.json?v=793bb5a59b42aab2');
+    const manifest=await json('/static/data/atlas-enrichment/manifest.json?v=9cbb8c8548e58b30');
     const payload=await json(`/static/data/atlas-enrichment/publications.json?v=${encodeURIComponent(manifest.revision)}`);
     return payload.publications;
   }
@@ -123,5 +123,14 @@
     browser.addEventListener('popstate',history);
     return {setSelection(value){selection=value;site=value.position;render();},setMetadata(value){papers=value.publications||{};metadataState=value.publicationsState||'unavailable';render();},getFilters(){return{...filters};},destroy(){browser.removeEventListener('popstate',history);}};
   }
-  return {EMPTY,FACETS,normalize,coordinate,pmids,filter,facets,fromURL,toURL,citation,authorLabel,bucket,load,loadPublications,create};
+  // Compare the residues that records report at one position with the Atlas sequence.
+  // Records that leave the residue blank neither confirm nor contradict the sequence.
+  function residueCheck(rows,sequence,position){
+    const reported=[...new Set(rows.map(row=>String(row.site_residue??'').trim().toUpperCase()).filter(Boolean))];
+    const unreported=rows.filter(row=>!String(row.site_residue??'').trim()).length;
+    const expected=sequence&&position>0?String(sequence[position-1]||'').toUpperCase():'';
+    const state=!expected?'no-sequence':!reported.length?'unreported':reported.every(value=>value===expected)?'match':'conflict';
+    return {state,mapped:state==='match',reported,unreported,expected};
+  }
+  return {EMPTY,FACETS,normalize,coordinate,pmids,filter,facets,fromURL,toURL,citation,authorLabel,bucket,load,loadPublications,create,residueCheck};
 });

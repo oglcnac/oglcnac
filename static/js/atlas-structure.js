@@ -100,7 +100,7 @@ window.OglcnacStructure = (() => {
         focus.disabled = false; placeLabel();
         showContext({model,entry,sequence,position,mean,windowSize:localConfidence.length});
         status.textContent = sequence[position - 1] + position + ' · pLDDT ' + score.toFixed(2) + ' / 100 · ' +
-          (score >= 90 ? 'Very high' : score >= 70 ? 'Confident' : score >= 50 ? 'Low' : 'Very low') + ' local confidence · ±5-residue mean '+mean.toFixed(1)+' ('+localConfidence.length+' modeled residues)';
+          (score > 90 ? 'Very high' : score > 70 ? 'Confident' : score > 50 ? 'Low' : 'Very low') + ' local confidence · ±5-residue mean '+mean.toFixed(1)+' ('+localConfidence.length+' modeled residues)';
       }).catch(() => { status.textContent = 'The viewer could not display the selected site.'; });
     }
     button.onclick = async () => {

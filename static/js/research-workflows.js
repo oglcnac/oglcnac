@@ -5,7 +5,7 @@
   const pmids=rows=>unique(rows.flatMap(row=>String(row.pmid??'').match(/\b\d{6,9}\b/g)||[]));
   const tasks=new Map();
   function json(path){if(!tasks.has(path))tasks.set(path,root.fetch(path).then(r=>{if(!r.ok)throw Error('Research metadata could not be loaded. Try again.');return r.json();}).catch(()=>{tasks.delete(path);throw Error('Research metadata could not be loaded. Check your connection and try again.');}));return tasks.get(path);}
-  async function catalog(name){const manifest=await json('/static/data/atlas-research/manifest.json?v=8eb6159887323df4');const data=await json(`/static/data/atlas-research/${name}.json?v=${manifest.revision}`);return {manifest,...data};}
+  async function catalog(name){const manifest=await json('/static/data/atlas-research/manifest.json?v=56b68af306893d90');const data=await json(`/static/data/atlas-research/${name}.json?v=${manifest.revision}`);return {manifest,...data};}
   function suggestions(proteins,query,limit=8){
     const q=norm(query);if(!q)return [];
     return proteins.flatMap(protein=>{

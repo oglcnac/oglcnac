@@ -42,7 +42,11 @@
     const range = el('range'), box = el('ptms'), entry = data?.proteins[id];
     if (!entry || entry.sha256 !== report.sequence_sha256) {
       range.disabled = true;
-      box.textContent = 'No verified UniProt modification snapshot available for this sequence.';
+      // A missing snapshot is not evidence that the site has no nearby modifications.
+      box.textContent = !data
+        ? 'The UniProt modification snapshot for this Atlas release could not be loaded, so nearby modifications were not checked.'
+        : 'No verified UniProt modification snapshot available for this sequence. Nearby modifications were not checked.';
+      report.uniprot = {status:!data?'snapshot unavailable':'not covered'};
       return;
     }
     const note = el('ptm-note');
@@ -227,10 +231,10 @@
       D.loadAtlasDeliveryManifest().catch(()=>null),E.load(id).catch(()=>null)
     ]);
     const seq = snapshotSeq?.sequences[id], pmids = E.pmids(rows);
-    const mapped = !!seq?.[pos-1] && rows.every(r => residue(r) === seq[pos-1]);
-    const report = {id,position:pos,atlas_revision:manifest?.revision,records:rows,pmids,mapped,uniprot:null,ortholog:null};
-    const name = [...new Set(rows.map(residue))].join('/') || '?';
-    el('title').textContent = (rows[0].gene_name || id) + ' · ' + name + pos;
+    const check = E.residueCheck(rows, seq, pos), mapped = check.mapped;
+    const report = {id,position:pos,atlas_revision:manifest?.revision,records:rows,pmids,mapped,residue_check:check.state,uniprot:null,ortholog:null};
+    const name = check.reported.join('/');
+    el('title').textContent = (rows[0].gene_name || id) + ' · ' + (name ? name + pos : 'position ' + pos);
     document.title = el('title').textContent + ' | O-GlcNAcAtlas';
     el('description').textContent = [id,rows[0].protein_name,...new Set(rows.map(species))].filter(Boolean).join(' · ');
     const detail = '/atlas/detail/?' + new URLSearchParams({id,site:pos});
@@ -253,8 +257,13 @@
       try { await navigator.clipboard.writeText(location.href); el('action-status').textContent='Link copied.'; }
       catch { el('action-status').textContent=location.href; }
     };
-    el('check').textContent = mapped ? 'Residue matches the Atlas sequence · up to 10 residues on each side.' :
-      seq ? 'Reported position or residue conflicts with the Atlas sequence.' : 'Atlas sequence unavailable.';
+    const unreported = check.unreported ? ` ${check.unreported} of ${rows.length} records do not report the residue.` : '';
+    el('check').textContent = {
+      match: 'Residue matches the Atlas sequence · up to 10 residues on each side.' + unreported,
+      conflict: 'Reported residue conflicts with the Atlas sequence at this position.',
+      unreported: `The source records do not report a residue, so position ${pos} (${check.expected} in the Atlas sequence) is not verified.`,
+      'no-sequence': 'Atlas sequence unavailable.',
+    }[check.state];
     el('range').disabled = true;
     el('ptms').textContent = el('ortholog').textContent = mapped ? 'Checking annotations…' : 'Sequence mapping required.';
     EvidenceProfile.mount(id,seq?.[pos-1]+pos,[...new Set(rows.map(species))],mapped);
@@ -277,7 +286,9 @@
       }
       el('range').disabled = false;
       showPTMs(ptms,seq,report);
-      el('ortholog').textContent = 'No verified human–mouse comparison available for this site.';
+      el('ortholog').textContent = pairs
+        ? 'No verified human–mouse comparison available for this site.'
+        : 'The human–mouse comparison for this Atlas release could not be loaded, so conservation was not checked.';
       await showPair(pairs,seq,report).catch(()=>{});
       variants(seq,report);
       await alignments(seq,report,shard).catch(()=>{});

@@ -1,5 +1,7 @@
 (async()=>{
   'use strict';
+  // Spreadsheet formula prefixes, matching table-utils.js: signed numbers stay numeric.
+  const FORMULA=/^(?![+-]+$)(?!\s*[+-](?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$)\s*[=+@-]/i;
   const {$,add,link,table,json}=ResearchTools;
   const {prepare,similar,metrics}=EvidenceModel;
   const {gaps,note}=EvidenceProfile;
@@ -246,7 +248,7 @@
         field(k+'_percentile',v+' · percentile',r=>r.ranks[k]?.value);
         field(k+'_n',v+' · reference size',r=>r.ranks[k]?.n);
       }
-      for(const [k,v] of Object.entries({window:'Sequence window ±5 with terminal padding',records:'Atlas records',ltp:'Low-throughput report',
+      for(const [k,v] of Object.entries({window:'Sequence window ±5; - marks positions beyond the protein terminus',records:'Atlas records',ltp:'Low-throughput report',
         exact:'Identical aligned orthologs',aligned:'Assessable orthologs',model:'AlphaFold model',segments:'PDB segment candidates',checked:'PDB candidates checked'}))field(k,v);
       for(const [k,v] of Object.entries({pmids:'Site PMIDs',methodLabels:'Methods',regions:'Region labels',pdb:'Confirmed PDB IDs',variants:'Condition-linked substitutions ±5'}))field(k,v,r=>list(r[k]));
       field('modifications','PTM offsets and types',r=>list(r.near?.map(([n,t])=>n+' '+t)));
@@ -278,7 +280,7 @@
         missing:'Null or blank indicates unavailable values. Zero is an observed count. No functional labels are inferred.'};
       const a=document.createElement('a'),tab=type==='tsv',structured=['json','metadata'].includes(type);
       const content=structured?JSON.stringify(type==='json'?{...info,rows:rows(selected)}:info):
-        Papa.unparse(type==='dictionary'?dict:[headers,...rows(selected)],{delimiter:tab?'\t':',',escapeFormulae:true});
+        Papa.unparse(type==='dictionary'?dict:[headers,...rows(selected)],{delimiter:tab?'\t':',',escapeFormulae:FORMULA});
       a.download=slug+(type==='metadata'?'-metadata':type==='dictionary'?'-dictionary':'')+'.'+(structured?'json':tab?'tsv':'csv');
       a.href=URL.createObjectURL(new Blob([content],{type:structured?'application/json':tab?'text/tab-separated-values':'text/csv'}));
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);notice(result.summary);

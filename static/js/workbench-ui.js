@@ -59,7 +59,7 @@
     return `<a href="${escapeHtml(href)}">${text}</a>`;
   }
   function siteCard(row) {
-    return `<article class="workbench-site-card"><div class="workbench-site-card-head"><h3>${row.residue}${row.position}</h3><span class="workbench-score">${row.prediction_score.toFixed(3)}<small>Prediction score</small></span></div><p class="workbench-card-protein">${escapeHtml(row.protein_id)}</p><dl class="workbench-card-summary"><div><dt>Confidence</dt><dd>${escapeHtml(row.confidence_band)}</dd></div><div><dt>Atlas</dt><dd>${evidenceStatus(row,"atlas")} · ${row.atlas_record_count} record${row.atlas_record_count === 1 ? "" : "s"}</dd></div><div><dt>OGT-PIN</dt><dd>${evidenceStatus(row,"ogt")} · ${row.ogt_pin_evidence_count} record${row.ogt_pin_evidence_count === 1 ? "" : "s"}</dd></div></dl><details><summary>Sequence and evidence details</summary><dl class="workbench-card-details"><div><dt>Species</dt><dd>${escapeHtml(row.species)}</dd></div><div><dt>Protein length</dt><dd>${row.sequence_length} residues</dd></div><div><dt>Sequence check</dt><dd>${escapeHtml(row.sequence_verification)}</dd></div><div><dt>Sequence window</dt><dd><code>${escapeHtml(row.sequence_window)}</code></dd></div><div><dt>Prediction model</dt><dd>${escapeHtml(row.model_version)}</dd></div><div><dt>Atlas PMIDs</dt><dd>${row.atlas_pmids.length ? escapeHtml(row.atlas_pmids.join("; ")) : "Not reported"}</dd></div></dl></details></article>`;
+    return `<article class="workbench-site-card"><div class="workbench-site-card-head"><h3>${escapeHtml(row.residue)}${escapeHtml(row.position)}</h3><span class="workbench-score">${row.prediction_score.toFixed(3)}<small>Prediction score</small></span></div><p class="workbench-card-protein">${escapeHtml(row.protein_id)}</p><dl class="workbench-card-summary"><div><dt>Confidence</dt><dd>${escapeHtml(row.confidence_band)}</dd></div><div><dt>Atlas</dt><dd>${evidenceStatus(row,"atlas")} · ${row.atlas_record_count} record${row.atlas_record_count === 1 ? "" : "s"}</dd></div><div><dt>OGT-PIN</dt><dd>${evidenceStatus(row,"ogt")} · ${row.ogt_pin_evidence_count} record${row.ogt_pin_evidence_count === 1 ? "" : "s"}</dd></div></dl><details><summary>Sequence and evidence details</summary><dl class="workbench-card-details"><div><dt>Species</dt><dd>${escapeHtml(row.species)}</dd></div><div><dt>Protein length</dt><dd>${row.sequence_length} residues</dd></div><div><dt>Sequence check</dt><dd>${escapeHtml(row.sequence_verification)}</dd></div><div><dt>Sequence window</dt><dd><code>${escapeHtml(row.sequence_window)}</code></dd></div><div><dt>Prediction model</dt><dd>${escapeHtml(row.model_version)}</dd></div><div><dt>Atlas PMIDs</dt><dd>${row.atlas_pmids.length ? escapeHtml(row.atlas_pmids.join("; ")) : "Not reported"}</dd></div></dl></details></article>`;
   }
 
   function filteredRows() {
@@ -83,7 +83,7 @@
     const rows = filtered.slice(resultPage * PAGE_SIZE, (resultPage + 1) * PAGE_SIZE);
     const scope = filtered.length > PAGE_SIZE ? ` Showing ${resultPage * PAGE_SIZE + 1}–${Math.min((resultPage + 1) * PAGE_SIZE, filtered.length)}.` : "";
     byId("workbench-filter-status").textContent = `${filtered.length.toLocaleString()} of ${allRows.length.toLocaleString()} rows shown. Full CSV/JSON downloads include all rows.${scope}`;
-    byId("workbench-table").querySelector("tbody").innerHTML = rows.map((row) => `<tr><td>${escapeHtml(row.protein_id)}</td><td>${row.species}</td><td>${row.sequence_length}</td><td>${escapeHtml(row.sequence_verification)}</td><td>${row.residue}${row.position}</td><td><code>${escapeHtml(row.sequence_window)}</code></td><td>${row.prediction_score.toFixed(3)}</td><td>${escapeHtml(row.confidence_band)}</td><td>${escapeHtml(row.model_version)}</td><td>${evidenceStatus(row,"atlas")}</td><td>${row.atlas_record_count}</td><td>${escapeHtml(row.atlas_pmids.join("; "))}</td><td>${evidenceStatus(row,"ogt")}</td><td>${row.ogt_pin_evidence_count}</td></tr>`).join("");
+    byId("workbench-table").querySelector("tbody").innerHTML = rows.map((row) => `<tr><td>${escapeHtml(row.protein_id)}</td><td>${escapeHtml(row.species)}</td><td>${row.sequence_length}</td><td>${escapeHtml(row.sequence_verification)}</td><td>${escapeHtml(row.residue)}${escapeHtml(row.position)}</td><td><code>${escapeHtml(row.sequence_window)}</code></td><td>${row.prediction_score.toFixed(3)}</td><td>${escapeHtml(row.confidence_band)}</td><td>${escapeHtml(row.model_version)}</td><td>${evidenceStatus(row,"atlas")}</td><td>${row.atlas_record_count}</td><td>${escapeHtml(row.atlas_pmids.join("; "))}</td><td>${evidenceStatus(row,"ogt")}</td><td>${row.ogt_pin_evidence_count}</td></tr>`).join("");
     byId("workbench-cards").innerHTML = rows.map(siteCard).join("");
     byId("workbench-previous").disabled = resultPage === 0;
     byId("workbench-next").disabled = resultPage >= pageCount - 1;
@@ -171,6 +171,13 @@
       const readVersion = ++fileReadVersion;
       byId("workbench-fasta").value = "";
       if (!file) return;
+      // A UTF-8 character takes at most 4 bytes, so a larger file cannot fit the input limit.
+      const limit = window.OglcnacPredictionCore.MAX_INPUT_CHARS;
+      if (file.size > limit * 4) {
+        event.target.value = "";
+        byId("workbench-file-note").textContent = `${file.name} is too large. FASTA input is limited to ${limit.toLocaleString("en-US")} characters.`;
+        return;
+      }
       byId("workbench-form").querySelector('button[type="submit"]').disabled = true;
       byId("workbench-file-note").textContent = "Reading FASTA file…";
       try {

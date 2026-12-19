@@ -216,6 +216,11 @@
         showPredictionError("FASTA file is required.");
         return;
       }
+      const limit = window.OglcnacPredictionCore.MAX_INPUT_CHARS;
+      if (file.size > limit * 4) {
+        showPredictionError(`FASTA input exceeds the ${limit.toLocaleString("en-US")}-character limit.`);
+        return;
+      }
       try { submitPrediction(species, await file.text()); }
       catch (error) { showPredictionError("The FASTA file could not be read. Choose the file again."); }
     });

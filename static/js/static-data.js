@@ -1,6 +1,9 @@
 (function () {
   const DATA_CACHE = {};
-  const UNIPROT_CACHE_PREFIX = "oglcnac-uniprot-fasta:";
+  // v2 entries store {fetched_at, fasta} and are re-checked against the requested accession.
+  const UNIPROT_CACHE_PREFIX = "oglcnac-uniprot-fasta:v2:";
+  const LEGACY_UNIPROT_CACHE_PREFIX = "oglcnac-uniprot-fasta:";
+  const UNIPROT_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
   const UNIPROT_FASTA_URL = "https://rest.uniprot.org/uniprotkb/{accession}.fasta";
   const ATLAS_DELIVERY = "/static/data/atlas-v2/";
   const PROJECTION_CACHE = new WeakMap();
@@ -72,7 +75,7 @@
   }
 
   async function loadAtlasRecords() {
-    return loadJson("/static/data/atlas-records.json?v=8afafee735320904");
+    return loadJson("/static/data/atlas-records.json?v=84a34436e02a4660");
   }
 
   async function loadOgtPinRecords() {
@@ -88,7 +91,7 @@
   }
 
   async function loadAtlasAsset(relative) {
-    const manifest = await loadJson("/static/data/atlas-v2/manifest.json?v=47dea0f711b0be20");
+    const manifest = await loadJson("/static/data/atlas-v2/manifest.json?v=a132855d75998314");
     return loadJson(`${ATLAS_DELIVERY}${relative}?v=${encodeURIComponent(manifest.revision)}`);
   }
 
@@ -259,25 +262,53 @@
     return { uuid_b: uuidB, count: records.length, records };
   }
 
+  // UniProt answers a secondary (merged) accession with a redirect to the primary entry.
+  // Accept a FASTA only when its header names exactly the requested accession, so another
+  // protein's sequence is never shown under the requested identifier.
+  function uniprotFastaMatches(fasta, accession) {
+    const header = String(fasta || "").split(/\r?\n/, 1)[0];
+    const match = /^>(?:sp|tr)\|([^|\s]+)\|/.exec(header);
+    return Boolean(match) && match[1] === accession && /\n[A-Za-z*]/.test(String(fasta));
+  }
+
+  function readUniprotCache(key, accession, now) {
+    try {
+      const entry = JSON.parse(localStorage.getItem(key) || "null");
+      if (entry && typeof entry.fasta === "string" && Number.isFinite(entry.fetched_at) &&
+          now - entry.fetched_at < UNIPROT_CACHE_MAX_AGE_MS && uniprotFastaMatches(entry.fasta, accession)) {
+        return entry.fasta;
+      }
+      if (entry) {
+        localStorage.removeItem(key);
+      }
+    } catch (error) {}
+    try {
+      localStorage.removeItem(LEGACY_UNIPROT_CACHE_PREFIX + accession);
+    } catch (error) {}
+    return "";
+  }
+
   async function getCachedUniprotFasta(accession) {
     if (!accession) {
       return "";
     }
     const key = UNIPROT_CACHE_PREFIX + accession;
-    try {
-      const cached = localStorage.getItem(key);
-      if (cached) {
-        return cached;
-      }
-    } catch (error) {}
+    const now = Date.now();
+    const cached = readUniprotCache(key, accession, now);
+    if (cached) {
+      return cached;
+    }
     const url = UNIPROT_FASTA_URL.replace("{accession}", encodeURIComponent(accession));
     const response = await fetch(url);
-    if (!response.ok) {
+    if (!response.ok || response.redirected) {
       return "";
     }
     const fasta = await response.text();
+    if (!uniprotFastaMatches(fasta, accession)) {
+      return "";
+    }
     try {
-      localStorage.setItem(key, fasta);
+      localStorage.setItem(key, JSON.stringify({ fetched_at: now, fasta }));
     } catch (error) {}
     return fasta;
   }
@@ -309,7 +340,7 @@
   }
 
   window.OglcnacStaticData = {
-    loadAtlasDeliveryManifest: () => loadJson("/static/data/atlas-v2/manifest.json?v=47dea0f711b0be20"),
+    loadAtlasDeliveryManifest: () => loadJson("/static/data/atlas-v2/manifest.json?v=a132855d75998314"),
     async loadSiteReview(accession) {
       const base='/static/data/site-context-v1/review/';
       const manifest=await loadJson(base+'manifest.json'), file=accessionBucket(accession)+'.json';
@@ -323,7 +354,7 @@
       return loadJson(base+name+'?v='+manifest.files[name]);
     },
     async loadSiteAnnotations(accession) {
-      const manifest=await loadJson('/static/data/site-context-v1/manifest.json?v=25693d1a7dd5ce8e');
+      const manifest=await loadJson('/static/data/site-context-v1/manifest.json?v=bdfdfef1b5174c71');
       const bucket=await loadJson('/static/data/site-context-v1/proteins/'+accessionBucket(accession)+'.json?v='+manifest.revision);
       return bucket[accession];
     },

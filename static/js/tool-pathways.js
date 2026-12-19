@@ -29,7 +29,7 @@
     const values=shown.map(t=>[...Object.values(metadata),t.id,t.name,t.K,t.members.join('|'),t.N,t.n,t.k,t.fold,t.p,t.q]);
     window.AnalysisWorkspace?.result({headers,values,summary:$('status').textContent});
     FigureBuilder.bars($('figure'),'enrichment-hits','Top terms by P · selected protein counts',shown.map(t=>[t.name,t.k]));
-    const fmt=n=>n===0?'< 1e−300':n.toPrecision(3);
+    const fmt=n=>SiteFormatProbability(n,3);
     table($('table'),['Term','Selected','Background','Fold','P','Adjusted P','Proteins'],shown.map(t=>[
       cell=>link(cell,t.name+' · '+t.id,t.id.startsWith('GO:')?'https://amigo.geneontology.org/amigo/term/'+t.id:'https://reactome.org/content/detail/'+t.id),
       t.k+'/'+t.n,t.K+'/'+t.N,t.fold.toFixed(2),fmt(t.p),fmt(t.q),cell=>{

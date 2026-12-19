@@ -1,5 +1,7 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.OglcnacProteinFigure=api;})(typeof window==='undefined'?globalThis:window,function(root){
   'use strict';
+  const viewer=root&&root.OglcnacProteinViewer||(typeof require==='function'?require('./protein-viewer.js'):null);
+  const niceTicks=viewer.niceTicks;
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
   function wrap(value,size=115){const lines=[];let line='';for(const word of String(value).split(/\s+/)){const parts=word.match(new RegExp('.{1,'+size+'}','g'))||[];for(const part of parts){if(line.length+part.length+1>size){lines.push(line);line='';}line+=(line?' ':'')+part;}}if(line)lines.push(line);return lines;}
   function build(options,viewer=root.OglcnacProteinViewer,featuresAPI=root.OglcnacProteinFeatures){
@@ -17,7 +19,7 @@
     paragraph(`${species||'Species not reported'} · ${sequence.length.toLocaleString('en-US')} aa · Displayed residues ${start}–${end}`);paragraph('Sequence source: '+(options.sequence_source?.label||'Source not specified'));y+=12;
     const filterText=Object.entries(filters).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join(' · ');paragraph('Evidence scope: '+(filterText||'All source records'));y+=10;
     const axis=y;body.push(`<line x1="${left}" x2="${right}" y1="${axis}" y2="${axis}" stroke="#6c8595"/>`);
-    const ticks=[...new Set(Array.from({length:6},(_,i)=>start+Math.round((end-start)*i/5)))];
+    const ticks=niceTicks(start,end,6);
     for(const p of ticks){body.push(`<line x1="${x(p)}" x2="${x(p)}" y1="${axis}" y2="${axis+6}" stroke="#6c8595"/>`);text(p,x(p),axis-8,12,'#526a78',`text-anchor="${p===start?'start':p===end?'end':'middle'}"`);}y+=31;
     const tracks=[['unambiguous','Reported unambiguous','#216f7c'],['ambiguous','Reported ambiguous','#3877a6'],['other','Other / not reported','#6f7484'],['conflict','Residue conflicts','#966720']];
     for(const [key,label,color]of tracks){
@@ -59,7 +61,7 @@
     el('figure-full').addEventListener('click',full);el('figure-current').addEventListener('click',()=>{const range=getRange();el('figure-start').value=range.start;el('figure-end').value=range.end||'';initialized=true;});
     async function run(format){
       const buttons=element.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);el('figure-preview').hidden=true;el('figure-status').textContent='Preparing a figure from the current evidence scope…';
-      try{const context=getContext(),start=Number(el('figure-start').value),end=Number(el('figure-end').value),provenance=await root.OglcnacResearch.json('/static/data/atlas-research/manifest.json?v=8eb6159887323df4');const figure=build({...context,provenance,sequence_sha256:await root.OglcnacResearch.sha256(context.sequence),start,end});el('figure-preview').innerHTML=figure.svg;el('figure-preview').hidden=false;
+      try{const context=getContext(),start=Number(el('figure-start').value),end=Number(el('figure-end').value),provenance=await root.OglcnacResearch.json('/static/data/atlas-research/manifest.json?v=56b68af306893d90');const figure=build({...context,provenance,sequence_sha256:await root.OglcnacResearch.sha256(context.sequence),start,end});el('figure-preview').innerHTML=figure.svg;el('figure-preview').hidden=false;
         if(format){const content=format==='png'?await png(figure):figure.svg;root.OglcnacResearch.download(`${context.accession.replace(/[^\w.-]/g,'_')}-${figure.start}-${figure.end}.${format}`,content,format==='png'?'image/png':'image/svg+xml;charset=utf-8');}el('figure-status').textContent=`${format?'Exported '+format.toUpperCase(): 'Preview ready'} · residues ${figure.start}–${figure.end} · ${figure.width}${format==='png'?' × 2':''} px wide. The figure captures filters at export time. Preview again after changing filters.`;
       }catch(error){el('figure-status').textContent=error.message;}finally{buttons.forEach(b=>b.disabled=false);}
     }

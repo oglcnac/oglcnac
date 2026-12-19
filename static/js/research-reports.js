@@ -2,7 +2,7 @@
   'use strict';
   const R=root.OglcnacResearch;
   const pretty=value=>JSON.stringify(value,null,2);
-  async function provenance(){const [manifest,delivery]=await Promise.all([R.json('/static/data/atlas-research/manifest.json?v=8eb6159887323df4'),root.OglcnacStaticData.loadAtlasDeliveryManifest()]);if(manifest.delivery.revision!==delivery.revision)throw Error('Provenance and Atlas evidence belong to different releases. Reload before exporting.');return manifest;}
+  async function provenance(){const [manifest,delivery]=await Promise.all([R.json('/static/data/atlas-research/manifest.json?v=56b68af306893d90'),root.OglcnacStaticData.loadAtlasDeliveryManifest()]);if(manifest.delivery.revision!==delivery.revision)throw Error('Provenance and Atlas evidence belong to different releases. Reload before exporting.');return manifest;}
   async function citations(records){try{const papers=await root.OglcnacAtlasEvidence.loadPublications();return {status:'available',publications:Object.fromEntries(R.pmids(records).map(id=>[id,papers[id]||{pmid:id,status:'unavailable'}]))};}catch(_){return {status:'metadata unavailable',publications:Object.fromEntries(R.pmids(records).map(id=>[id,{pmid:id,status:'unavailable'}]))};}}
   async function protein(context){
     const manifest=await provenance(),papers=await citations(context.allRecords),sequenceHash=context.sequence?await R.sha256(context.sequence):null;

@@ -19,7 +19,7 @@
   const outcome=find('outcome'),band=find('band');
   const tags=['supports position','matches another position','multiple matches','residue conflict','peptide absent','peptide missing','invalid peptide or offset','reference unavailable','mixed outcomes'];
   for(const tag of tags)outcome.add(new Option(tag,tag));
-  const confidence=value=>value==null?'Unavailable':value>=90?'Very high':value>=70?'Confident':value>=50?'Low':'Very low';
+  const confidence=value=>value==null?'Unavailable':value>90?'Very high':value>70?'Confident':value>50?'Low':'Very low';
   const term=find('annotation-search');
   const peptide=find('context');
   const states=[...root.querySelectorAll('[data-evidence-state]')];

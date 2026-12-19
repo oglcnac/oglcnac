@@ -8,9 +8,15 @@
 .residue-record h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
 .residue-record p { margin: .45rem 0; }
 .residue-record small { display: block; line-height: 1.5; margin-top: .65rem; color: #475e70; }
-.residue-record button, .residue-record select, .sr-actions a {
+.residue-record button, .residue-record select {
   border: 1px solid #aec5d2; color: #17567c; background: white; padding: .42rem .65rem;
   border-radius: .25rem; font: inherit; line-height: 1.3; cursor: pointer;
+}
+/* Navigation styled as a secondary button, matching the shared button component. */
+.sr-actions a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: .62rem 1rem;
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: #fff;
+  color: var(--navy-900); font-weight: 750; line-height: 1.56; text-decoration: none;
 }
 .residue-record button:hover, .sr-actions a:hover { background: #ecf5fa; }
 .sr-overview, .sr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }

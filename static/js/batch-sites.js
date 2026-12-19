@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  // Spreadsheet formula prefixes, matching table-utils.js: signed numbers stay numeric.
+  const FORMULA=/^(?![+-]+$)(?!\s*[+-](?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$)\s*[=+@-]/i;
   const $ = key => document.getElementById('bs-' + key);
   const D = window.OglcnacStaticData;
   const columns = [
@@ -145,8 +147,8 @@
       [r.line,r.id,r.site,r.status,r.data?.species,...keys.map(k=>r.data?.[k]),digest])];
     return data;
   }
-  $('csv').onclick=()=>save('atlas-sites.csv',Papa.unparse(siteRows(),{escapeFormulae:true}));
-  $('frequency').onclick = ()=>save('site-frequencies.csv',Papa.unparse(frequencies));
+  $('csv').onclick=()=>save('atlas-sites.csv',Papa.unparse(siteRows(),{escapeFormulae:FORMULA}));
+  $('frequency').onclick = ()=>save('site-frequencies.csv',Papa.unparse(frequencies,{escapeFormulae:FORMULA}));
   $('svg').onclick = ()=>save('site-motif.svg',new XMLSerializer().serializeToString($('logo').firstChild),'image/svg+xml');
   let statistics = [];
   function resetTest() {
@@ -194,10 +196,10 @@
       statistics = SiteEnrichment(selected,[...universe.values()]);
       $('info').textContent=selected.length+' input sites · '+universe.size+' background sites. '+exclusions;
       $('tests').replaceChildren();
-      const fmt = n=>n===null?'—':n===0?'0':n.toPrecision(3);
+      const fmt = n=>n===null?'—':n===0?'0':n.toPrecision(3), fmtP = n=>SiteFormatProbability(n,3);
       for (const t of statistics) {
         const tr = add($('tests'),'tr','');
-        for (const value of [t.label,t.k+'/'+t.n,t.K+'/'+t.N,fmt(t.fold),fmt(t.p),fmt(t.q)]) add(tr,'td',value);
+        for (const value of [t.label,t.k+'/'+t.n,t.K+'/'+t.N,fmt(t.fold),fmtP(t.p),fmtP(t.q)]) add(tr,'td',value);
       }
       $('output').hidden=false;
       $('stats-csv').disabled=false;
@@ -208,7 +210,7 @@
     species:$('species').value,background:$('universe').value,annotation:t.label,
     input_positive:t.k,input_assessed:t.n,background_positive:t.K,background_assessed:t.N,
     fold:t.fold,p:t.p,bh_adjusted_p:t.q,source_sha256:digest
-  }))));
+  })),{escapeFormulae:FORMULA}));
   function clearResults() {
     generation++;
     $('results').hidden = true;

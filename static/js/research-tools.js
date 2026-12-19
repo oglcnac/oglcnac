@@ -1,4 +1,6 @@
 window.ResearchTools=(()=>{
+  // Spreadsheet formula prefixes, matching table-utils.js: signed numbers stay numeric.
+  const FORMULA=/^(?![+-]+$)(?!\s*[+-](?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$)\s*[=+@-]/i;
   const $=id=>document.getElementById(id);
   const add=(parent,tag,text='')=>{
     const el=document.createElement(tag);
@@ -24,7 +26,7 @@ window.ResearchTools=(()=>{
     a.href=URL.createObjectURL(new Blob([content],{type}));
     a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   }
-  function csv(name,data){save(name+'.csv',Papa.unparse(data,{escapeFormulae:true}));}
+  function csv(name,data){save(name+'.csv',Papa.unparse(data,{escapeFormulae:FORMULA}));}
   function svg(name,element){
     const copy=element.cloneNode(true);
     if(element.id==='graph')copy.prepend(shape(copy,'style',{},'text {font:14px sans-serif;fill:#183e54}'));

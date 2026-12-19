@@ -33,7 +33,7 @@
     if(items.length>(peptide?100:30000))throw Error('Too many rows for this analysis.');
     return items;
   }
-  function select(text,allowAll){
+  function select(text,allowAll,noun='inputs'){
     const keys=new Set(parse(text).map(([id,site])=>key(id,site)));
     if(!keys.size&&!allowAll)throw Error('Enter reported sites to analyze.');
     if(!keys.size&&text.trim())throw Error('No site rows found.');
@@ -41,7 +41,7 @@
     for(const r of found)keys.delete(r.key);
     if(!found.length)throw Error('No sequence-matched sites in this selection. Check species, accession and coordinates.');
     if(keys.size){
-      const d=add($('overlap'),'details');add(d,'summary',keys.size+' inputs outside this selection');add(d,'p',list(keys));
+      const d=add($('overlap'),'details');add(d,'summary',keys.size+' '+noun+' outside this selection');add(d,'p',list(keys));
     }
     return found;
   }
@@ -125,7 +125,7 @@
     const eligible=r=>species.has(r.species)&&Object.hasOwn(annotations,r.id);
     const chosen=raw.filter(eligible),selected=new Set(chosen.map(locationKey));
     if(!chosen.length)throw Error('No verified region snapshots for these positions.');
-    const universe=($('background').value.trim()?select($('background').value,false):rows).filter(eligible);
+    const universe=($('background').value.trim()?select($('background').value,false,'background entries'):rows).filter(eligible);
     const available=new Set(universe.map(locationKey));
     if([...selected].some(k=>!available.has(k)))throw Error('Background must include all eligible input sites.');
     const n=chosen.length,N=universe.length,counts=new Map(),matches=[];
@@ -161,7 +161,7 @@
       t.name,t.keys.length,n,t.K,N,t.K?t.keys.length*N/(n*t.K):null,t.p??null,t.q??null,list(t.keys)
     ]);
     const view=output.map(row=>row.map((v,i)=>i===8?cell=>{const d=add(cell,'details');add(d,'summary','Sites');add(d,'p',v||'None');}:
-      i>=5&&v!==null?v.toPrecision(4):v));
+      i>=6?SiteFormatProbability(v,4):i===5&&v!==null?v.toPrecision(4):v));
     show(n+' eligible sites · '+(raw.length-n)+' without verified annotation coverage · '+N.toLocaleString()+' background · '+tests.length+' terms tested. '+(named?'Only terms with hits shown.':''),
       ['Term','Hits','Input','Background hits','Background','Fold','P','BH adjusted P','Selected hits'],output,view,chosen.map(r=>r.key));
     add($('overlap'),'h2','Region overlap by site');
