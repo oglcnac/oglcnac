@@ -69,7 +69,9 @@
         $('summary').textContent=label+' · '+selected.length+(selected.length===1?' site':' sites');
         ToolTransfer.mount(transfer,()=>({sites:selected.map(r=>r.key)}));
         $('save').disabled=!selected.length;
-        $('save').onclick=()=>csv('site-membership',[['accession','site','reported_in_atlas',...names],...selected.map(r=>[...r.key.split(' '),atlas.has(r.key),...r.bits])]);
+        const output=[['accession','site','reported_in_atlas',...names],...selected.map(r=>[...r.key.split(' '),atlas.has(r.key),...r.bits])];
+        window.AnalysisWorkspace?.result({headers:output[0],values:output.slice(1),summary:$('status').textContent});
+        $('save').onclick=()=>csv('site-membership',output);
         table($('table'),['Site','Atlas',...names],selected.map(r=>[atlas.has(r.key)?siteLink(...r.key.split(' ')):r.key,atlas.has(r.key)?'Reported':'Unlisted',...[...r.bits].map(v=>v==='1'?'Yes':'—')]));
       }
       const exact=bits=>select('Only '+names.filter((_,i)=>bits[i]==='1').join(' + '),r=>r.bits===bits);

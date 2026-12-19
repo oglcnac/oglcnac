@@ -258,6 +258,10 @@
     el('range').disabled = true;
     el('ptms').textContent = el('ortholog').textContent = mapped ? 'Checking annotations…' : 'Sequence mapping required.';
     if (mapped) {
+      for(const [path,label] of [['replication','Compare reports'],['regions','Inspect regions'],['crosstalk','Explore PTM proximity']]){
+        link(el('analysis-links'),label,'/analysis/'+path+'/?'+new URLSearchParams({id,site:seq[pos-1]+pos}));
+        el('analysis-links').append('  ');
+      }
       report.window = context(el('window'),seq,pos);
       report.sequence_sha256 = await hash(seq).catch(()=>null);
       const shard = Array.from(id).reduce((n,c)=>n+c.charCodeAt(0),0)%32;

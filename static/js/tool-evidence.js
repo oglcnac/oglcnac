@@ -103,7 +103,7 @@
       $('save').disabled=!included.length&&!ids.length;
       $('save').onclick=()=>csv('selected-evidence',[['level','accession','site',...picks.map(g=>g.name)],...ids.map(id=>['protein',id,'',...picks.map(g=>Number(g.proteins.has(id)))]),...rows.map(r=>['site',...r])]);
       motif(included);
-      ToolTransfer.mount($('handoff'),target=>({sites:included,ids:['sites','compare'].includes(target)||$('scope').value==='site'?[...new Set(included.map(key=>key.split(' ')[0]))]:ids}));
+      ToolTransfer.mount($('handoff'),target=>({sites:included,ids:['sites','compare','replication','regions','crosstalk'].includes(target)||$('scope').value==='site'?[...new Set(included.map(key=>key.split(' ')[0]))]:ids}));
       table($('sites'),['Reported site',...picks.map(g=>g.name)],rows.map(([id,aa,...flags])=>[siteLink(id,aa),...flags.map(f=>f?'Yes':'—')]),25);
     }
     sub.onchange=subset;subset();

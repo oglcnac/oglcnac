@@ -1,6 +1,6 @@
 (()=>{
   const {$,add,link,json,table,csv}=ResearchTools;
-  let results=[], shown=[], source, revision=0;
+  let metadata,results=[], shown=[], source, revision=0;
   function reset(){
     revision++;$('results').hidden=true;$('status').textContent='';$('excluded').replaceChildren();
   }
@@ -25,6 +25,9 @@
     shown=results.filter(t=>(!$('significant').checked||t.q<=.05)&&(t.name+' '+t.id).toLowerCase().includes(term));
     $('summary').textContent=shown.length+' terms shown · '+results.filter(t=>t.q<=.05).length+' with adjusted P ≤ 0.05';
     $('save').disabled=!shown.length;
+    const headers=[...Object.keys(metadata),'id','name','K','members','N','n','k','fold','p','q'];
+    const values=shown.map(t=>[...Object.values(metadata),t.id,t.name,t.K,t.members.join('|'),t.N,t.n,t.k,t.fold,t.p,t.q]);
+    window.AnalysisWorkspace?.result({headers,values,summary:$('status').textContent});
     FigureBuilder.bars($('figure'),'enrichment-hits','Top terms by P · selected protein counts',shown.map(t=>[t.name,t.k]));
     const fmt=n=>n===0?'< 1e−300':n.toPrecision(3);
     table($('table'),['Term','Selected','Background','Fold','P','Adjusted P','Proteins'],shown.map(t=>[
@@ -78,6 +81,7 @@
       for(let i=all.length-1;i>=0;i--)all[i].q=q=Math.min(q,all[i].p*all.length/(i+1));
       results=all.filter(t=>t.k>0);
       $('status').textContent=n+' selected · '+N+' background · '+all.length+' terms tested · taxon '+taxon+' · UniProt '+release;
+      metadata={release,taxon,set:group,minimum:min,tests:all.length};
       $('save').onclick=()=>csv('pathway-enrichment',shown.map(t=>({release,taxon,set:group,minimum:min,tests:all.length,...t,members:t.members.join('|')})));
       $('search').value='';$('significant').checked=false;$('results').hidden=false;display();
     }catch(e){if(token===revision)$('status').textContent=e.message;}

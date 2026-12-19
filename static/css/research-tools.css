@@ -55,3 +55,6 @@
 .rt #species { max-width:min(18rem,100%); }
 .rt #metrics td:first-child { min-width:9rem; }
 .rt #data { white-space:pre; overflow:auto; }
+.workspace-actions {display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin-block:1.25rem;padding-top:1rem;border-top:1px solid #ccdce1}
+.workspace-actions input {max-width:100%}
+#history section {border-top:1px solid #ccdce1;padding-block:1rem;overflow-wrap:anywhere}

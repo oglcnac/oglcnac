@@ -33,3 +33,6 @@
 #bs-custom { margin-top: .8rem; }
 #bs-tests td:first-child, #bs-output th:first-child { position: static; white-space: normal; min-width: 8rem; }
 #bs-output th:first-child { position: sticky; left: auto; }
+
+.workspace-actions {display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;padding-block:1rem}
+.workspace-actions input {max-width:100%;padding:.45rem}

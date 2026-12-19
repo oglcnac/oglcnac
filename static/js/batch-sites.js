@@ -125,6 +125,8 @@
     ToolTransfer.mount(transfer,()=>({sites:visible.filter(r=>r.data).map(r=>r.id+' '+r.site)}));
     $('csv').disabled = !visible.length;
     drawLogo();
+    const output=siteRows();
+    window.AnalysisWorkspace?.result({headers:output[0],values:output.slice(1),summary:$('status').textContent});
   }
   function save(name,content,type='text/csv;charset=utf-8') {
     const a = document.createElement('a');
@@ -137,12 +139,13 @@
   for (const label of ['Line · Site','Sequence check','Species',...columns.map(c=>c[1])]) add(tr,'th',label).scope='col';
   $('filter').onchange = $('sort').onchange = render;
   $('width').onchange = drawLogo;
-  $('csv').onclick = () => {
+  function siteRows() {
     const keys = [...columns.slice(0,-1).map(c=>c[0]),'ortholog_exact','ortholog_species_aligned'];
     const data = [['line','accession','site','check','species',...keys,'source_sha256'],...visible.map(r=>
       [r.line,r.id,r.site,r.status,r.data?.species,...keys.map(k=>r.data?.[k]),digest])];
-    save('atlas-sites.csv',Papa.unparse(data,{escapeFormulae:true}));
-  };
+    return data;
+  }
+  $('csv').onclick=()=>save('atlas-sites.csv',Papa.unparse(siteRows(),{escapeFormulae:true}));
   $('frequency').onclick = ()=>save('site-frequencies.csv',Papa.unparse(frequencies));
   $('svg').onclick = ()=>save('site-motif.svg',new XMLSerializer().serializeToString($('logo').firstChild),'image/svg+xml');
   let statistics = [];

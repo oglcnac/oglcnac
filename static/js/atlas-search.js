@@ -10,7 +10,7 @@
   el('atlas-filter-disclosure').open=matchMedia('(min-width:901px)').matches;
   ToolTransfer.mount(el('atlas-transfer'),async target=>{
     const ids=[...selected];
-    if(!ids.length||!['sites','compare'].includes(target))return {ids};
+    if(!ids.length||!['sites','compare','replication','regions','crosstalk'].includes(target))return {ids};
     return {ids,sites:ToolTransfer.siteKeys(await D.loadAtlasRecordsForAccessions(ids))};
   });
   T.mountSave(el('atlas-save-selection'),()=>[...selected]);

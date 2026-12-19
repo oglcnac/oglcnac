@@ -2,7 +2,8 @@
   const {$,add,link,table,csv,json,siteLink}=ResearchTools,D=OglcnacStaticData;
   let revision=0,job,model,id,seq,sites,trace=[],points=[],pairs=[],selected,yaw=0,pitch=0;
   const canvas=$('canvas'),ctx=canvas.getContext('2d');
-  let annotations=new Map();
+  const params=new URLSearchParams(location.search);
+  let annotations=new Map(),requested;
   function description(n){
     const labels=sites.has(n)?['Atlas O-GlcNAc']:[];
     if($('mode').value==='other')labels.push(...(annotations.get(n)||[]));
@@ -25,7 +26,7 @@
       if(token!==revision)return;
       seq=snapshot.sequences[id];
       sites=new Set(rows.filter(r=>r.accession===id&&Number(r.position_in_protein)>0&&seq?.[Number(r.position_in_protein)-1]===r.site_residue).map(r=>Number(r.position_in_protein)));
-      if(!seq||sites.size<2)throw Error('At least two sequence-matched Atlas sites are needed.');
+      if(!seq||!sites.size)throw Error('No sequence-matched Atlas sites.');
       annotations=new Map();
       if(ptms){
         const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(seq));
@@ -37,7 +38,14 @@
           }
         }
       }
-      $('mode').value='sites';
+      const cross=params.get('id')===id&&params.get('mode')==='other';
+      const a=Number(params.get('a')),b=Number(params.get('b'));
+      requested=cross&&sites.has(a)&&annotations.has(b)&&a!==b?[Math.min(a,b),Math.max(a,b)]:null;
+      if(cross&&!requested)throw Error('Requested pair unavailable in the current annotations.');
+      if(sites.size<2&&!annotations.size)throw Error('At least two sequence-matched positions are needed.');
+      $('mode').value=cross||sites.size<2?'other':'sites';
+      $('mode').options[0].disabled=sites.size<2;
+      if(requested){$('limit').value='all';$('far').checked=false;}
       $('mode').options[1].disabled=!annotations.size;
       $('mode').options[1].textContent=annotations.size?'Atlas × UniProt PTMs':'No matched UniProt PTMs';
       const candidates=new Map();
@@ -142,7 +150,11 @@
       const p=add($('clusters'),'p',group.length+' sites · ');
       for(const n of group.sort((a,b)=>a-b)){if(sites.has(n))siteLink(id,label(n))(p);else add(p,'span',label(n)).title=description(n);p.append(' ');}
     }
-    focus(pairs[0]);
+    if(cross&&requested){
+      const pair=pairs.find(p=>p.a===requested[0]&&p.b===requested[1]);
+      focus(pair);
+      if(!pair)$('focus').textContent='Requested pair unavailable in this chain with the current filters and confidence cutoff.';
+    }else focus(pairs[0]);
   }
   function show(data){
     model=data;

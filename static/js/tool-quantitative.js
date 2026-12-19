@@ -126,7 +126,9 @@
         ToolTransfer.mount($('handoff'),()=>({sites:shown.map(r=>r.key),background:[...new Set(rows.map(r=>r.id))]}));
         table($('table'),['Site','log2FC','Adjusted P','Direction','Atlas'],shown.map(r=>[atlas.has(r.key)?siteLink(r.id,r.site):r.key,r.fc,r.q.toPrecision(4),r.group,atlas.has(r.key)?'Reported':'Unlisted']));
         $('export').disabled=!shown.length;
-        $('export').onclick=()=>csv(sim?'simulated-sites':'quantitative-sites',[['accession','site','log2FC',...(raw?['p_value']:[]),'padj','direction','fc_cutoff','padj_cutoff',...samples],...shown.map(r=>[r.id,r.site,r.fc,...(raw?[r.p]:[]),r.q,r.group,fc,q,...r.values])]);
+        const output=[['accession','site','log2FC',...(raw?['p_value']:[]),'padj','direction','fc_cutoff','padj_cutoff',...samples],...shown.map(r=>[r.id,r.site,r.fc,...(raw?[r.p]:[]),r.q,r.group,fc,q,...r.values])];
+        window.AnalysisWorkspace?.result({headers:output[0],values:output.slice(1),summary:$('status').textContent});
+        $('export').onclick=()=>csv(sim?'simulated-sites':'quantitative-sites',output);
       }
       $('filter').onchange=$('fc').onchange=$('q').onchange=render;
       render();

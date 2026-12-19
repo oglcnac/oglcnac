@@ -89,12 +89,11 @@
   <div class="container workbench-intro-grid">
     <div><h1>O-GlcNAc Workbench</h1>
       <p class="page-lead">Predict sites and compare Atlas and OGT-PIN evidence. Your sequences stay in your browser.</p>
-      <p><a href="/analysis/sites/"><strong>Annotate a list of sites →</strong></a> Compare Atlas evidence and explore sequence motifs.</p>
-      <p><a href="/analysis/evidence/">Explore samples</a> · <a href="/analysis/evidence/?view=studies">Compare publications</a> · <a href="/analysis/quantitative/">Quantitative proteomics</a></p>
-      <div class="button-row"><a class="button button-secondary" href="/analysis/compare/">Compare datasets</a>
-        <a class="button button-secondary" href="/analysis/pathways/">GO &amp; Reactome</a>
-        <a class="button button-secondary" href="/analysis/spatial/">Spatial analysis</a>
-        <a class="button button-secondary" href="/ogt-pin/network/">Interaction network</a></div></div>
+      <div class="wb-tools" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin:1rem 0">
+        <div><strong>Map and review</strong><br><a href="/analysis/peptides/">Peptide mapping</a><br><a href="/analysis/sites/">Annotate sites and motifs</a><br><a href="/analysis/replication/">Evidence across studies</a><br><a href="/analysis/evidence/">Samples and publications</a></div>
+        <div><strong>Compare and quantify</strong><br><a href="/analysis/compare/">Compare datasets</a><br><a href="/analysis/quantitative/">Quantitative proteomics</a><br><a href="/analysis/pathways/">GO &amp; Reactome</a><br><a href="/analysis/regions/">Domain enrichment</a></div>
+        <div><strong>Explore context</strong><br><a href="/analysis/crosstalk/">PTM crosstalk</a><br><a href="/analysis/spatial/">Spatial analysis</a><br><a href="/ogt-pin/network/">Interaction network</a><br><a href="/analysis/workspace/">Saved analyses</a></div>
+      </div></div>
   </div>
 </section>
 <section id="workbench-preparation" class="content-section" hidden><div class="container"><div class="preparation-panel"><div class="detail-section-heading"><h2>Prepare Atlas sequences</h2><a href="/atlas/collections/">My collections</a></div><p>Use exact Atlas sequences with the human or mouse model. Check which sequences were found and review the FASTA input before running the analysis.</p><p id="preparation-status" role="status"></p><div id="preparation-actions" class="atlas-tool-actions"></div><button type="button" id="preparation-retry" hidden>Retry sequence preparation</button><details class="preparation-outcomes"><summary>All requested proteins and preparation outcomes</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Sequence preparation outcomes"><table id="preparation_table" class="table"><thead><tr><th>Accession</th><th>Species</th><th>Sequence length</th><th>Preparation outcome</th></tr></thead><tbody></tbody></table></div></details></div></div></section>
