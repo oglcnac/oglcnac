@@ -5,10 +5,18 @@
   const graph=$('graph');
   const pub=(cell,id)=>/^\d+$/.test(id)?link(cell,id,'https://pubmed.ncbi.nlm.nih.gov/'+id+'/'):cell.append(id||'—');
   const unique=rows=>new Set(rows.flatMap(r=>String(r.pmid||'').match(/\d+/g)||[])).size;
+  const transferred=ToolTransfer.incoming?new Set(ToolTransfer.incoming.ids):null;
+  const restrict=document.createElement('input');restrict.type='checkbox';
+  if(transferred){
+    restrict.checked=true;
+    const label=add($('hub').closest('.controls'),'label',' Transferred proteins ('+transferred.size+')');
+    label.prepend(restrict);restrict.onchange=filter;
+  }
   function filter(){
     page=0;active=null;
     const query=$('query').value.trim().toLowerCase(),groups=new Map();
     for(const r of records){
+      if(restrict.checked&&!transferred.has(r.uuid_b))continue;
       if(r.uuid_a!==$('hub').value || !r.uuid_b || ($('atlas').checked&&!lookup.has(r.uuid_b)))continue;
       if($('evidence').value==='low'&&!/low throughput/i.test(r.analytic_throughput||''))continue;
       if(!groups.has(r.uuid_b))groups.set(r.uuid_b,[]);
@@ -48,6 +56,20 @@
       shape(g,'text',{...attrs,y:y+16},item.id+' · '+item.papers+' PMID'+(item.papers===1?'':'s'));
       clickable(g,item.label+' '+item.id,()=>{active=item;draw();});
     }
+    FigureBuilder.mount($('figure'),'ogt-network','OGT interactions · '+$('hub').value,({node,primary,accent})=>{
+      const group=node('g',{transform:'translate(30 48)'});
+      for(const child of graph.children){
+        const clone=child.cloneNode(true);
+        for(const item of [clone,...clone.querySelectorAll('*')]){
+          if(item.getAttribute('fill')==='#1a8582')item.setAttribute('fill',primary);
+          if(['#b35a10','#b56818'].includes(item.getAttribute('stroke')))item.setAttribute('stroke',accent);
+          item.removeAttribute('tabindex');item.removeAttribute('role');
+        }
+        group.append(clone);
+      }
+      if(compact)group.setAttribute('transform','translate(217 48)');
+      return compact?730:462;
+    });
     $('title').textContent=active.label+' · '+active.id+' · '+active.rows.length+' OGT-PIN records';
     const links=$('links');links.replaceChildren();
     link(links,'Interaction record','/ogt-pin/detail/?id='+encodeURIComponent(active.id));

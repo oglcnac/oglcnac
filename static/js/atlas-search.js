@@ -8,6 +8,11 @@
   let rows=[],matches=[],papers={},filters={},query={},report=[],view='proteins',generation=0,ready=false;
   for(const [key,label] of T.FACETS.slice(2)){const field=T.node('label',label,{for:'atlas-'+key+'-filter'}),select=T.node('select',undefined,{id:'atlas-'+key+'-filter',disabled:''});select.add(new Option('Any '+label.toLowerCase(),''));el('atlas-context-filters').append(field,select);selects[key]=select;}
   el('atlas-filter-disclosure').open=matchMedia('(min-width:901px)').matches;
+  ToolTransfer.mount(el('atlas-transfer'),async target=>{
+    const ids=[...selected];
+    if(!ids.length||!['sites','compare'].includes(target))return {ids};
+    return {ids,sites:ToolTransfer.siteKeys(await D.loadAtlasRecordsForAccessions(ids))};
+  });
   T.mountSave(el('atlas-save-selection'),()=>[...selected]);
   function status(text){el('atlas-search-status').textContent=text;}
   function url(push){const params=new URLSearchParams(query);const text=new URLSearchParams(location.search).get('text');if(text)params.set('text',text);if(view==='evidence')params.set('view',view);for(const [key,value] of Object.entries(filters))if(value)params.set(key,value);const next=location.pathname+(params.size?'?'+params:'');if(next!==location.pathname+location.search)history[push?'pushState':'replaceState'](null,'',next);}

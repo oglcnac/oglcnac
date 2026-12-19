@@ -31,6 +31,12 @@
     append('O15294 S399\nP12270 S111\nO15294 S4\nP04637 S149');
   };
   append();append();
+  if(ToolTransfer.incoming){
+    inputs()[0].querySelector('textarea').value=ToolTransfer.incoming.sites.join('\n');
+    ToolTransfer.notice($('inputs').parentNode,'Transferred sites are in dataset A. Add a second list to compare.');
+  }
+  const transfer=add($('results'),'div');
+  $('summary').after(transfer);
   function read(box,i){
     const name=box.querySelector('input').value.trim(), sites=new Set();let rows=0;
     if(!name)throw Error('Name dataset '+(i+1)+'.');
@@ -61,6 +67,7 @@
       function select(label,filter){
         const selected=entries.filter(filter);
         $('summary').textContent=label+' · '+selected.length+(selected.length===1?' site':' sites');
+        ToolTransfer.mount(transfer,()=>({sites:selected.map(r=>r.key)}));
         $('save').disabled=!selected.length;
         $('save').onclick=()=>csv('site-membership',[['accession','site','reported_in_atlas',...names],...selected.map(r=>[...r.key.split(' '),atlas.has(r.key),...r.bits])]);
         table($('table'),['Site','Atlas',...names],selected.map(r=>[atlas.has(r.key)?siteLink(...r.key.split(' ')):r.key,atlas.has(r.key)?'Reported':'Unlisted',...[...r.bits].map(v=>v==='1'?'Yes':'—')]));
@@ -92,6 +99,8 @@
         }
         add(diagram,'small','Column order · '+names.join(' · ')+'. Filled dots mean present.');
       }
+      FigureBuilder.bars($('figure'),'site-intersections','Largest exclusive intersections · sites',
+        [...groups].sort((a,b)=>b[1]-a[1]).map(([bits,n])=>[names.filter((_,i)=>bits[i]==='1').join(' + '),n]));
       const pairs=[];
       table($('matrix'),['Dataset',...names],sets.map((s,i)=>[s.name,...sets.map((t,j)=>cell=>{
         const match=r=>r.bits[i]==='1'&&r.bits[j]==='1';

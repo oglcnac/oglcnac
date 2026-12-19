@@ -27,7 +27,7 @@ window.ResearchTools=(()=>{
   function csv(name,data){save(name+'.csv',Papa.unparse(data,{escapeFormulae:true}));}
   function svg(name,element){
     const copy=element.cloneNode(true);
-    copy.prepend(shape(copy,'style',{},'text {font:14px sans-serif;fill:#183e54}'));
+    if(element.id==='graph')copy.prepend(shape(copy,'style',{},'text {font:14px sans-serif;fill:#183e54}'));
     save(name+'.svg',new XMLSerializer().serializeToString(copy),'image/svg+xml');
   }
   async function json(path) {

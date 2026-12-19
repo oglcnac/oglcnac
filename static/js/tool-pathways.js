@@ -25,6 +25,7 @@
     shown=results.filter(t=>(!$('significant').checked||t.q<=.05)&&(t.name+' '+t.id).toLowerCase().includes(term));
     $('summary').textContent=shown.length+' terms shown · '+results.filter(t=>t.q<=.05).length+' with adjusted P ≤ 0.05';
     $('save').disabled=!shown.length;
+    FigureBuilder.bars($('figure'),'enrichment-hits','Top terms by P · selected protein counts',shown.map(t=>[t.name,t.k]));
     const fmt=n=>n===0?'< 1e−300':n.toPrecision(3);
     table($('table'),['Term','Selected','Background','Fold','P','Adjusted P','Proteins'],shown.map(t=>[
       cell=>link(cell,t.name+' · '+t.id,t.id.startsWith('GO:')?'https://amigo.geneontology.org/amigo/term/'+t.id:'https://reactome.org/content/detail/'+t.id),
@@ -33,6 +34,11 @@
         for(const acc of t.members)link(d,acc+' ','/atlas/detail/?id='+acc);
       }
     ]),50);
+  }
+  if(ToolTransfer.incoming){
+    if(ToolTransfer.incoming.background)$('background').value=ToolTransfer.incoming.background.join('\n');
+    $('query').value=ToolTransfer.incoming.ids.join('\n');
+    ToolTransfer.notice($('query').closest('.rt'),'Transferred '+ToolTransfer.incoming.ids.length+' distinct proteins. Check the background before testing.');
   }
   $('run').onclick=async()=>{
     reset();const token=revision;

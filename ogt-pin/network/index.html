@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Explore OGT interactions and physical partners, with links to reported Atlas sites and source studies.">
   <meta name="twitter:image" content="https://oglcnac.org/static/img/social-card.png?v=e4829d02aa49ae39">
 
-  <link rel="stylesheet" href="/static/css/research-tools.css?v=66a1411ee6e50a2e">
+  <link rel="stylesheet" href="/static/css/research-tools.css?v=2dba59a89b18ae1f">
   <link rel="stylesheet" href="/static/css/app.css?v=7d10ac9388184f8d">
   <script src="/static/js/site-ui.js?v=c77918483a2ce6ec" defer></script>
 
@@ -93,6 +93,7 @@
     <div class="bar"><button id="prev">Previous</button><button id="next">Next</button><button id="csv">Export filtered edges</button><button id="svg">Save network SVG</button></div>
     <small>Choose a node to inspect evidence. Teal marks an interactor with reported Atlas sites. Edge width reflects the number of distinct publications.</small>
     <div class="plot"><svg id="graph" class="net" viewBox="0 0 740 390" aria-label="OGT interaction network"></svg></div>
+    <div id="figure"></div>
     <h2 id="title"></h2>
     <div id="links" class="bar"></div><div id="papers"></div>
     <details id="physical"><summary>Explore this protein’s BioGRID partners</summary>
@@ -121,10 +122,12 @@
   </div>
 </footer>
 
+<script src="/static/js/tool-transfer.js?v=ba5057b4c351cc15"></script>
+<script src="/static/js/figure-builder.js?v=89389d4de0bb75bc"></script>
 <script src="/static/hexnac-quest/vendor/papaparse.min.js?v=ac889c7a0c70f5bd"></script>
 <script src="/static/js/static-data.js?v=d888c0b0a6f95ce5"></script>
-<script src="/static/js/research-tools.js?v=4d7d528c19c736e7"></script>
-<script src="/static/js/tool-network.js?v=d1f9f87bec1a892f"></script>
+<script src="/static/js/research-tools.js?v=7bebf6b553889f1d"></script>
+<script src="/static/js/tool-network.js?v=a319a6b5b83eca9f"></script>
 
 </body>
 </html>

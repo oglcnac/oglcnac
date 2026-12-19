@@ -23,7 +23,7 @@
 .rt svg { display:block; width:100%; max-height:34rem; }
 .rt summary { color:#175477; cursor:pointer; padding:.6rem 0; }
 .rt small { display:block; color:#445e71; }
-.rt svg text { font: 14px sans-serif; fill:#183e54; }
+.rt svg:not([aria-label^="Residue frequencies"]) text { font: 14px sans-serif; fill:#183e54; }
 .rt svg [role=button] { cursor:pointer; }
 .rt svg [role=button]:is(:hover,:focus) circle { stroke:#aa5911; stroke-width:4; }
 .rt .wide { flex: 1 1 18rem; }
@@ -42,3 +42,16 @@
   .rt .net { min-width:0; max-height:none; }
   .rt .plot { max-height:none; }
 }
+.rt .figure-preview svg { max-height:none; height:auto; width:100%; min-width:580px; }
+.rt .figure-preview { max-height:38rem; }
+.rt input[type=color] { width:4rem; height:2.5rem; padding:3px; }
+.rt .bar select { max-width:100%; }
+.rt .comparison { padding-block:1rem; border-top:1px solid #b9d0de; }
+.rt .comparison button { margin-right:.45rem; }
+.rt .selection { background:#eef6f8; padding:.8rem; margin:.8rem 0; }
+.rt .selection button { margin:.25rem; }
+
+.rt #logo svg { height:auto; max-width:860px; margin:auto; }
+.rt #species { max-width:min(18rem,100%); }
+.rt #metrics td:first-child { min-width:9rem; }
+.rt #data { white-space:pre; overflow:auto; }

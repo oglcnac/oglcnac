@@ -189,5 +189,6 @@
   };
   $('example').onclick=async()=>{clearTimeout(timer);$('acc').value='Q15436';await choices();if(id==='Q15436'&&!$('load').disabled)$('load').click();};
   $('acc').value=new URLSearchParams(location.search).get('id')||'Q15436';
+  if(ToolTransfer.incoming)$('acc').value=ToolTransfer.incoming.ids[0];
   choices();
 })();
