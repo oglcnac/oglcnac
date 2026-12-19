@@ -36,7 +36,16 @@
   function studyURL(pmid){return '/atlas/study/?pmid='+encodeURIComponent(pmid);}
   function studyRows(rows,pmid){return rows.filter(row=>pmids([row]).includes(pmid));}
   function studySummary(rows){const positions=new Set();for(const row of rows){const raw=String(row.position_in_protein??'').trim();if(row.accession&&/^\d+$/.test(raw)&&Number.isSafeInteger(Number(raw))&&Number(raw)>0)positions.add(JSON.stringify([row.accession,row.species,Number(raw)]));}return {records:rows.length,proteins:unique(rows.map(r=>r.accession).filter(Boolean)).length,positions:positions.size,missing_accessions:rows.filter(r=>!r.accession).length};}
-  function csv(rows){const fields=unique(rows.flatMap(row=>Object.keys(row)));const cell=value=>{const s=Array.isArray(value)?value.join('; '):String(value??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};return [fields.join(','),...rows.map(row=>fields.map(f=>cell(row[f])).join(','))].join('\n');}
+  function csv(rows) {
+    const fields = unique(rows.flatMap(row => Object.keys(row)));
+    const cell = value => {
+      let text = Array.isArray(value) ? value.join('; ') : String(value ?? '');
+      // Preserve signed scientific numbers. Treat formula-like labels as literal text.
+      if (/^(?![+-]+$)(?!\s*[+-](?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$)\s*[=+@-]/i.test(text)) text = "'" + text;
+      return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    };
+    return [fields.map(cell).join(','), ...rows.map(row => fields.map(f => cell(row[f])).join(','))].join('\n');
+  }
   const encoder=new TextEncoder();
   const crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
   function crc32(bytes){let crc=0xffffffff;for(const b of bytes)crc=crcTable[(crc^b)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;}

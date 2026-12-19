@@ -76,6 +76,8 @@
 
   function delimitedCell(value, delimiter) {
     let text = cellText(value);
+    // Preserve signed scientific numbers. Treat formula-like labels as literal text.
+    if (/^(?![+-]+$)(?!\s*[+-](?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$)\s*[=+@-]/i.test(text)) text = "'" + text;
     if (delimiter === "\t") {
       return text.replace(/[\t\r\n]+/g, " ");
     }

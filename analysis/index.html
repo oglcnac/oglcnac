@@ -29,11 +29,11 @@
   <script src="/static/js/site-ui.js?v=c77918483a2ce6ec" defer></script>
   <script defer src="/static/js/prediction-core.js?v=3023b34f6ca34c7a"></script>
   <script defer src="/static/js/static-data.js?v=d888c0b0a6f95ce5"></script>
-  <script defer src="/static/js/workbench-core.js?v=b1b16c5f649d7c63"></script>
-  <script defer src="/static/js/table-utils.js?v=52ae1342a27b639b"></script>
+  <script defer src="/static/js/workbench-core.js?v=41795c1218c3b078"></script>
+  <script defer src="/static/js/table-utils.js?v=fc9dd5d35d4136c9"></script>
   <script defer src="/static/js/atlas-tools.js?v=00a301f800c4aaa5"></script>
   <script defer src="/static/js/atlas-evidence.js?v=fc21498d75752500"></script>
-  <script defer src="/static/js/research-workflows.js?v=a01bb789d7455578"></script>
+  <script defer src="/static/js/research-workflows.js?v=a57bc4992d7fa21d"></script>
   <script defer src="/static/js/workbench-prepare.js?v=16acdaa777b1f3a0"></script>
   <script defer src="/static/js/research-reports.js?v=1e4faf7ccabade91"></script>
   <script defer src="/static/js/workbench-ui.js?v=2974153f8564cfd2"></script>
@@ -90,17 +90,23 @@
   <div class="container workbench-intro-grid">
     <div><h1>O-GlcNAc Workbench</h1>
       <p class="page-lead">Predict sites and compare Atlas and OGT-PIN evidence. Your sequences stay in your browser.</p>
-      <p><a href="/analysis/search/">Search all resources</a> · <a href="/analysis/examples/">Try a guided analysis</a></p>
-      <div class="wb-tools" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin:1rem 0">
-        <div><strong>Map and review</strong><br><a href="/analysis/peptides/">Peptide mapping</a><br><a href="/analysis/sites/">Annotate sites and motifs</a><br><a href="/analysis/replication/">Evidence across studies</a><br><a href="/analysis/evidence/">Samples and publications</a></div>
-        <div><strong>Compare and quantify</strong><br><a href="/analysis/compare/">Compare datasets</a><br><a href="/analysis/quantitative/">Quantitative proteomics</a><br><a href="/analysis/pathways/">GO &amp; Reactome</a><br><a href="/analysis/regions/">Domain enrichment</a></div>
-        <div><strong>Find candidates</strong><br><a href="/analysis/candidates/">Evidence filters &amp; export</a><br><a href="/analysis/similar/">Similar sites</a><br><a href="/analysis/bias/">Study bias</a></div>
-        <div><strong>Explore context</strong><br><a href="/analysis/crosstalk/">PTM crosstalk</a><br><a href="/analysis/structures/">Structural evidence</a><br><a href="/analysis/spatial/">Spatial analysis</a><br><a href="/ogt-pin/network/">Interaction network</a><br><a href="/analysis/workspace/">Saved analyses</a></div>
-      </div></div>
+      <details id="analysis-tools">
+        <summary>Analysis tools and examples</summary>
+        <p><a href="/analysis/search/">Search all resources</a> · <a href="/analysis/examples/">Try a guided analysis</a></p>
+        <div class="wb-tools" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin:1rem 0">
+          <div><strong>Map and review</strong><br><a href="/analysis/peptides/">Peptide mapping</a><br><a href="/analysis/sites/">Annotate sites and motifs</a><br><a href="/analysis/replication/">Evidence across studies</a><br><a href="/analysis/evidence/">Samples and publications</a></div>
+          <div><strong>Compare and quantify</strong><br><a href="/analysis/compare/">Compare datasets</a><br><a href="/analysis/quantitative/">Quantitative proteomics</a><br><a href="/analysis/pathways/">GO &amp; Reactome</a><br><a href="/analysis/regions/">Domain enrichment</a></div>
+          <div><strong>Find candidates</strong><br><a href="/analysis/candidates/">Evidence filters &amp; export</a><br><a href="/analysis/similar/">Similar sites</a><br><a href="/analysis/bias/">Study bias</a></div>
+          <div><strong>Explore context</strong><br><a href="/analysis/crosstalk/">PTM crosstalk</a><br><a href="/analysis/structures/">Structural evidence</a><br><a href="/analysis/spatial/">Spatial analysis</a><br><a href="/ogt-pin/network/">Interaction network</a><br><a href="/analysis/workspace/">Saved analyses</a></div>
+        </div>
+      </details>
+    </div>
   </div>
 </section>
 <section id="workbench-preparation" class="content-section" hidden><div class="container"><div class="preparation-panel"><div class="detail-section-heading"><h2>Prepare Atlas sequences</h2><a href="/atlas/collections/">My collections</a></div><p>Use exact Atlas sequences with the human or mouse model. Check which sequences were found and review the FASTA input before running the analysis.</p><p id="preparation-status" role="status"></p><div id="preparation-actions" class="atlas-tool-actions"></div><button type="button" id="preparation-retry" hidden>Retry sequence preparation</button><details class="preparation-outcomes"><summary>All requested proteins and preparation outcomes</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Sequence preparation outcomes"><table id="preparation_table" class="table"><thead><tr><th>Accession</th><th>Species</th><th>Sequence length</th><th>Preparation outcome</th></tr></thead><tbody></tbody></table></div></details></div></div></section>
-<script>if(new URLSearchParams(location.search).has("ids"))document.getElementById("workbench-preparation").hidden=false;</script>
+<script>
+if (matchMedia("(min-width: 1024px)").matches) document.getElementById("analysis-tools").open = true;
+if(new URLSearchParams(location.search).has("ids"))document.getElementById("workbench-preparation").hidden=false;</script>
 <section class="content-section"><div class="container workbench-shell">
   <form id="workbench-form" class="panel workbench-form">
     <div class="workbench-form-head"><h2>FASTA input</h2><button class="button button-secondary" id="workbench-sample" type="button">Load sample</button></div>

@@ -186,7 +186,7 @@
 
   function createWorker() {
     if (worker) worker.terminate();
-    const nextWorker = new Worker("/static/js/hexnac-quest-worker.js?v=5dbee835f2c2116c");
+    const nextWorker = new Worker("/static/js/hexnac-quest-worker.js?v=f5c467fb34d392b2");
     worker = nextWorker;
     nextWorker.onmessage = (event) => {
       if (worker === nextWorker) handleWorkerMessage(event);

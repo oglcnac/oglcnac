@@ -2,7 +2,7 @@
 
 importScripts(
   "/static/hexnac-quest/vendor/papaparse.min.js?v=ac889c7a0c70f5bd",
-  "/static/js/hexnac-quest-core.js?v=a6b930f07f40ac10",
+  "/static/js/hexnac-quest-core.js?v=f79335a90a37d537",
 );
 
 let manifestPromise;

@@ -41,10 +41,12 @@
     const ogtPin = new Map();
     (atlasRecords || []).forEach((record) => {
       const accession = String(record.accession || "").toUpperCase();
-      const position = Number.parseInt(record.position_in_protein, 10);
+      const raw = String(record.position_in_protein ?? "").trim();
+      if (!/^[1-9]\d*$/.test(raw)) return;
+      const position = Number(raw);
       const residue = String(record.site_residue || "").trim().toUpperCase();
       const species = normalizeEvidenceSpecies(record.species);
-      if (!accession || !Number.isFinite(position) || !residue || !species) return;
+      if (!accession || !Number.isSafeInteger(position) || !residue || !species) return;
       const key = `${accession}:${position}:${residue}:${species}`;
       if (!atlas.has(key)) atlas.set(key, []);
       atlas.get(key).push(record);
@@ -118,7 +120,9 @@
   }
 
   function csvValue(value) {
-    const text = Array.isArray(value) ? value.join("; ") : String(value ?? "");
+    let text = Array.isArray(value) ? value.join("; ") : String(value ?? "");
+    // Preserve signed scientific numbers. Treat formula-like labels as literal text.
+    if (/^(?![+-]+$)(?!\s*[+-](?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$)\s*[=+@-]/i.test(text)) text = "'" + text;
     return /[",\r\n;]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   }
 

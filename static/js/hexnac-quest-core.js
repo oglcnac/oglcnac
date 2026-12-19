@@ -207,6 +207,7 @@
   function exportResults(results) {
     return Papa.unparse(results, {
       columns: OUTPUT_COLUMNS,
+      escapeFormulae: /^(?![+-]+$)(?!\s*[+-](?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$)\s*[=+@-]/i,
       newline: "\r\n",
     });
   }
