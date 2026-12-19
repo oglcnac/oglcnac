@@ -75252,7 +75252,7 @@
     "static/vendor/molstar-cif/parser.js": "8ac32dfd37db882b54ef8d346894dc90a97d4b1e7d8029a9c9995acc57c404d2",
     "static/vendor/pdbe-molstar/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
     "static/vendor/pdbe-molstar/pdbe-molstar-light.css": "d7b3ce051de3f229ca686737116b60a31b190b23a2aba0fe32fc0dfb9699aa5a",
-    "static/vendor/pdbe-molstar/pdbe-molstar-plugin.js": "965e97ab30aac25b90adb9e5037cd61624d7503aee8641a4322510dd5f36185d",
+    "static/vendor/pdbe-molstar/pdbe-molstar-plugin.js": "870fe4957cf96a3bb9ae5aa59807e4fef8982062ea98714142a27a4f6d50b604",
     "static/vendor/pdbe-molstar/pdbe-molstar-plugin.js.LICENSE.txt": "c5d4008581e7d65c10fc61651039254d953b605001378a4aa04ecf99b15d71ce"
   },
   "scope": "public"
