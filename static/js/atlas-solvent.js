@@ -44,4 +44,4 @@
     return {absolute,relative:absolute/maxima[residue]};
   }
   root.OglcnacSolvent={area,measure};
-})(typeof window==='undefined'?module.exports:window);
+})(typeof module==='undefined'?globalThis:module.exports);

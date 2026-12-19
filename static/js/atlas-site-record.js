@@ -109,7 +109,7 @@ window.OglcnacSiteRecord = function(root, accession, records) {
     list.replaceChildren();find('compare').disabled=true;find('stop').hidden=false;
     let highest=-1,leaders=[],measured=0,closest=null;
     let worker;
-    try { worker=new Worker('/static/js/atlas-contact-worker.js?v=48d97d1eef773fef'); }
+    try { worker=new Worker('/static/js/atlas-contact-worker.js?v=7132161f4bbfd6f9'); }
     catch {stop();find('progress').textContent='Coordinate reader unavailable in this browser.';return;}
     comparison=worker;
     for(const [i,pdb] of ids.entries()){

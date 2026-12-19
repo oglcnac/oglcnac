@@ -45,10 +45,10 @@
       for(const p of peers)p.adjusted=p.ranks.relative?.value??null;
     }
     const sites=data.rows.map(([species,id,site,window,records,pmids,methods,samples,ltp,clear,unique,exact,aligned,
-      confidence,segments,checked,pdb,regions,near,variants,model])=>{
+      confidence,segments,checked,pdb,regions,near,variants,model,oma,low=[]])=>{
       const protein=lookup.get(key(species,id));
       const r={species,id,site,window,records,pmids,methodLabels:methods,samples,ltp,clear,unique,exact,aligned,
-        confidence,segments,checked,pdb,regions,near,variants,model,protein,gene:protein.gene,name:protein.name,
+        confidence,segments,checked,pdb,regions,near,variants,model,oma,low,protein,gene:protein.gene,name:protein.name,
         degree:protein.degree,papers:pmids.length,methods:methods.length,identity:aligned&&exact!=null?100*exact/aligned:null,
         structures:checked>0?pdb.length:null,ptms:near?new Set(near.map(x=>x[0])).size:null,ranks:{}};
       r.ranks.degree=protein.ranks.degree;
@@ -56,7 +56,7 @@
     });
     for(const cohort of group(sites,r=>r.species).values())
       for(const field of Object.keys(metrics))if(field!=='degree')ranks(cohort,field);
-    return {sites,proteins,meta:data.meta};
+    return {sites,proteins,meta:data.meta,studySizes:data.studySizes};
   }
   function overlap(a,b){
     if(!a?.length||!b?.length)return null;

@@ -58,6 +58,7 @@
       <div class="site-search-panel">
         <form id="site-search-form" action="/atlas/search/" method="get" role="search" aria-label="Search curated databases">
           <div class="site-search-heading"><strong>Search curated data</strong><button type="button" id="site-search-close" aria-label="Close database search">×</button></div>
+          <a href="/analysis/search/">Search across resources and publications</a>
           <div class="site-search-options">
             <div><label for="site-search-resource">Database</label><select id="site-search-resource"><option value="atlas">O-GlcNAcAtlas</option><option value="ogt-pin">OGT-PIN</option></select></div>
             <div><label for="site-search-field">Search by</label><select id="site-search-field" name="field"><option value="accession">Accession</option><option value="gene_name">Gene name</option><option value="protein_name">Protein name</option><option value="peptide_seq">Peptide sequence</option><option value="species">Species</option></select></div>
@@ -89,11 +90,12 @@
   <div class="container workbench-intro-grid">
     <div><h1>O-GlcNAc Workbench</h1>
       <p class="page-lead">Predict sites and compare Atlas and OGT-PIN evidence. Your sequences stay in your browser.</p>
+      <p><a href="/analysis/search/">Search all resources</a> · <a href="/analysis/examples/">Try a guided analysis</a></p>
       <div class="wb-tools" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin:1rem 0">
         <div><strong>Map and review</strong><br><a href="/analysis/peptides/">Peptide mapping</a><br><a href="/analysis/sites/">Annotate sites and motifs</a><br><a href="/analysis/replication/">Evidence across studies</a><br><a href="/analysis/evidence/">Samples and publications</a></div>
         <div><strong>Compare and quantify</strong><br><a href="/analysis/compare/">Compare datasets</a><br><a href="/analysis/quantitative/">Quantitative proteomics</a><br><a href="/analysis/pathways/">GO &amp; Reactome</a><br><a href="/analysis/regions/">Domain enrichment</a></div>
         <div><strong>Find candidates</strong><br><a href="/analysis/candidates/">Evidence filters &amp; export</a><br><a href="/analysis/similar/">Similar sites</a><br><a href="/analysis/bias/">Study bias</a></div>
-        <div><strong>Explore context</strong><br><a href="/analysis/crosstalk/">PTM crosstalk</a><br><a href="/analysis/spatial/">Spatial analysis</a><br><a href="/ogt-pin/network/">Interaction network</a><br><a href="/analysis/workspace/">Saved analyses</a></div>
+        <div><strong>Explore context</strong><br><a href="/analysis/crosstalk/">PTM crosstalk</a><br><a href="/analysis/structures/">Structural evidence</a><br><a href="/analysis/spatial/">Spatial analysis</a><br><a href="/ogt-pin/network/">Interaction network</a><br><a href="/analysis/workspace/">Saved analyses</a></div>
       </div></div>
   </div>
 </section>

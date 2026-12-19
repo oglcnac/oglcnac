@@ -1,7 +1,7 @@
 // One-time handoffs in the current tab. Never place user lists in a URL.
 window.ToolTransfer=(()=>{
-  const routes={candidates:'/analysis/candidates/',replication:'/analysis/replication/',regions:'/analysis/regions/',crosstalk:'/analysis/crosstalk/',sites:'/analysis/sites/',compare:'/analysis/compare/',pathways:'/analysis/pathways/',network:'/ogt-pin/network/',spatial:'/analysis/spatial/'};
-  const labels={sites:'Site annotation & motif',candidates:'Candidate explorer',replication:'Evidence across studies',regions:'Domain enrichment',crosstalk:'PTM crosstalk',compare:'Dataset comparison',pathways:'GO & Reactome',network:'OGT network',spatial:'Spatial analysis'};
+  const routes={structures:'/analysis/structures/',candidates:'/analysis/candidates/',replication:'/analysis/replication/',regions:'/analysis/regions/',crosstalk:'/analysis/crosstalk/',sites:'/analysis/sites/',compare:'/analysis/compare/',pathways:'/analysis/pathways/',network:'/ogt-pin/network/',spatial:'/analysis/spatial/'};
+  const labels={sites:'Site annotation & motif',structures:'Structural evidence',candidates:'Candidate explorer',replication:'Evidence across studies',regions:'Domain enrichment',crosstalk:'PTM crosstalk',compare:'Dataset comparison',pathways:'GO & Reactome',network:'OGT network',spatial:'Spatial analysis'};
   const key='atlas-transfer-v1';
   function read(){
     try{
@@ -30,8 +30,8 @@ window.ToolTransfer=(()=>{
         const ids=[...new Set(payload.ids||sites.map(s=>s.split(' ')[0]))].filter(Boolean);
         if(!ids.length)throw Error('Select one or more entries first.');
         if(target==='spatial'&&ids.length!==1)throw Error('Select exactly one protein for spatial analysis.');
-        if(['sites','candidates','compare','regions','replication','crosstalk'].includes(target)){
-          const limit=target==='sites'?500:target==='compare'?10000:30000;
+        if(['sites','structures','candidates','compare','regions','replication','crosstalk'].includes(target)){
+          const limit=target==='structures'?100:target==='sites'?500:target==='compare'?10000:30000;
           if(!sites.length)throw Error('No reported site coordinates in this selection.');
           if(sites.length>limit)throw Error('Narrow the selection to '+limit+' sites or fewer.');
         }

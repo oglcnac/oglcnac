@@ -2,7 +2,8 @@
   'use strict';
   const tool=location.pathname.split('/')[2];
   const fields={
-    candidates:['selection','species','term','residue','multiple','conserved','resolved','cluster','shared','rare','interface','condition','minPapers','minIdentity','minAligned','minPTMs','maxPapers','sort'],
+    structures:['input','models','contacts','partner'],
+    candidates:['selection','species','term','residue','multiple','conserved','resolved','cluster','shared','rare','interface','condition','minPapers','minIdentity','minAligned','minPTMs','maxPapers','sort','groupBy','sensitivity'],
     similar:['seed','species','term','residue','sequence','confidence','conservation','regions','ptms','methods','exclude','maxResults'],
     bias:['species','term','matched','sort'],
     peptides:['input','acc','il'], replication:['input','species','minimum','ltp','clear'],
@@ -18,7 +19,7 @@
     return node;
   }
   const button=(p,label,action)=>{const b=add(p,'button',label);b.type='button';b.onclick=action;};
-  const version=fetch('/static/data/analysis-version.json?v=b9401ef5618c2e4d').then(r=>r.json()).catch(()=>null);
+  const version=fetch('/static/data/analysis-version.json?v=fb2167101f97d06e').then(r=>r.json()).catch(()=>null);
   function store(method,key){
     return new Promise((resolve,reject)=>{
       const request=indexedDB.open('atlas-workspace',1);
@@ -50,7 +51,7 @@
       Array.isArray(r.values)&&r.values.every(a=>Array.isArray(a)&&a.length===r.headers.length&&a.every(simple))&&
       Array.isArray(r.settings)&&r.settings.every(v=>typeof v==='boolean'||typeof v==='string')&&
       (r.tool==='compare'?strings(r.settings)&&r.settings.length>=4&&r.settings.length<=12&&r.settings.length%2===0:
-        r.settings.length===fields[r.tool].length);
+        r.settings.length===fields[r.tool].length||(r.tool==='candidates'&&r.settings.length===fields.candidates.length-2));
   }
   if(tool==='workspace'){
     const history=$('history'),status=$('workspace-status');
@@ -118,13 +119,47 @@
     }catch{feedback.textContent='Unable to save. Check browser storage and rerun the analysis.';}
   });
   add(panel,'a','Workspace').href='/analysis/workspace/';
+  // Only typed, non-text settings can travel in a link. Input lists stay local.
+  const shareFields={
+    structures:['models','contacts','partner'],peptides:['il'],replication:['species','minimum','ltp','clear'],
+    regions:['species','terms'],crosstalk:['species','kind','distance','nonzero'],
+    sites:['bs-filter','bs-sort','bs-width'],quantitative:['fc','q'],pathways:['set','min']
+  }[tool];
+  if(shareFields)button(panel,'Copy settings link',async()=>{
+    const target=new URL(location.pathname,location.origin),current=await version;
+    if(current)target.searchParams.set('revision',current.revision.slice(0,12));
+    for(const field of shareFields){
+      const el=$(field);
+      target.searchParams.set(field,el.type==='checkbox'?Number(el.checked):el.value);
+    }
+    try{
+      await navigator.clipboard.writeText(target.href);
+      feedback.textContent='Settings copied. Input lists and files stay on this device.';
+    }catch{feedback.textContent='Copy settings · '+target.href;}
+  });
   async function restore(){
     const id=new URLSearchParams(location.hash.slice(1)).get('resume');
-    if(!id)return;
+    if(!id){
+      const q=new URLSearchParams(location.search);
+      if(!shareFields||!q.has('revision'))return;
+      for(const field of shareFields){
+        const el=$(field),value=q.get(field);
+        if(value===null)continue;
+        if(el.type==='checkbox')el.checked=value==='1';
+        else if(el.tagName==='SELECT'&&[...el.options].some(o=>o.value===value))el.value=value;
+        else if(el.type==='number'&&value.trim()&&Number.isFinite(Number(value))){
+          const old=el.value;el.value=value;if(!el.checkValidity())el.value=old;
+        }
+      }
+      window.dispatchEvent(new Event('settings-restored'));
+      banner.textContent='Shared settings restored. Supply your own inputs before running.'+
+        ((await version)?.revision.slice(0,12)===q.get('revision')?'':' Data version has changed.');
+      return;
+    }
     const r=await store('get',id),current=await version;
     if(!valid(r)||r.tool!==tool)throw Error();
     if(tool==='compare')while($('inputs').children.length<r.settings.length/2)$('another').click();
-    controls().forEach((c,i)=>c[prop(c)]=r.settings[i]);
+    controls().forEach((c,i)=>{if(i<r.settings.length)c[prop(c)]=r.settings[i];});
     window.dispatchEvent(new Event('settings-restored'));
     name.value=r.title;
     banner.textContent='Inputs restored. Run again to refresh results. Reapply any result filters.'+
@@ -132,7 +167,7 @@
   }
   window.addEventListener('load',()=>{
     const attempt=()=>restore().catch(()=>banner.textContent='Saved analysis unavailable on this device.');
-    if(['peptides','replication','regions','crosstalk','candidates','similar','bias'].includes(tool)&&$('run').disabled)
+    if(['structures','peptides','replication','regions','crosstalk','candidates','similar','bias'].includes(tool)&&$('run').disabled)
       window.addEventListener('analysis-ready',attempt,{once:true});
     else attempt();
   });

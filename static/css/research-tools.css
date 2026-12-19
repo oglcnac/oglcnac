@@ -74,3 +74,9 @@
 .explorer .controls label :is(select,input:not([type=checkbox])) {width:100%;max-width:100%}
 .explorer .controls input[type=number] {max-width:9rem}
 .explorer .controls label:has(input[type=checkbox]) {align-self:center}
+
+#cases section {padding-block:1rem;border-top:1px solid #d3e2ea}
+#cases section h2 {margin-top:.25rem}
+.explorer [role=status],.workspace-actions [role=status] {overflow-wrap:anywhere}
+.explorer #results h2 {scroll-margin-top:6rem}
+.explorer #geometry select {max-width:100%}

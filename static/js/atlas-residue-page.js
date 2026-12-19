@@ -259,7 +259,7 @@
     el('ptms').textContent = el('ortholog').textContent = mapped ? 'Checking annotations…' : 'Sequence mapping required.';
     EvidenceProfile.mount(id,seq?.[pos-1]+pos,[...new Set(rows.map(species))],mapped);
     if (mapped) {
-      for(const [path,label] of [['similar','Find similar sites'],['candidates','Filter and export'],['replication','Compare reports'],['regions','Inspect regions'],['crosstalk','Explore PTM proximity']]){
+      for(const [path,label] of [['structures','Structure and contacts'],['similar','Find similar sites'],['candidates','Filter and export'],['replication','Compare reports'],['regions','Inspect regions'],['crosstalk','Explore PTM proximity']]){
         link(el('analysis-links'),label,'/analysis/'+path+'/?'+new URLSearchParams({id,site:seq[pos-1]+pos}));
         el('analysis-links').append('  ');
       }

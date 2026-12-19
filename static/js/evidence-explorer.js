@@ -63,6 +63,11 @@
     const selection=control(d,'selection','Optional site list · one accession and site per line','textarea',incoming?.sites?.join('\n')||(id&&site?id+' '+site:''));
     if(selection.value)d.open=true;
     control(query,'sort','Order by',[['papers','Papers'],['identity','Conservation'],['structures','Confirmed structures'],['ptms','PTM positions'],['confidence','Site pLDDT']]);
+    const advanced=bar(detail(filters,'Shortlist and sensitivity analysis'));
+    control(advanced,'groupBy','Keep the first site per',[['all','Show all sites'],['protein','Protein'],['gene','Gene'],['oma','OMA ortholog group'],['window','Similar sequence window']]);
+    control(advanced,'sensitivity','Check robustness','checkbox');
+    add(advanced.parentElement,'p','The selected sort order determines representatives. Gene and protein groups stay within species. OMA groups and 11-residue windows may span species. Full windows join the first representative matching at least 9 of 11 positions. Missing keys and truncated windows remain separate.');
+    method('Sensitivity is evaluated before grouping. Each supporting PMID is removed in turn. A site must retain a supporting PMID and pass the paper thresholds. Low-throughput checks use only LTP PMIDs. Conservation scenarios change the active identity threshold by 10 percentage points. Other annotations stay fixed. Papers can share data.');
     const rules=add(filters,'small');rules.id='rules';
     const update=()=>{
       rules.textContent='Papers ≥ '+$('minPapers').value+' · Conservation ≥ '+$('minIdentity').value+'% across ≥ '+$('minAligned').value+' orthologs · Hotspot ≥ '+$('minPTMs').value+' distinct positions within ±5 · Few papers ≤ '+$('maxPapers').value+' with conservation or structure support.';
@@ -83,7 +88,26 @@
   run.className='primary';run.disabled=true;
   const example=button(actions,'Example','example');example.disabled=true;
   const cancel=button(actions,'Stop','stop');cancel.hidden=true;
+  const share=button(actions,'Copy analysis link','share');
+  share.disabled=true;
   const defaults=settings();
+  const publicFields=controls.filter(c=>!['selection','interface'].includes(c.id));
+  share.onclick=async()=>{
+    if($('selection')?.value.trim()||$('interface')?.checked){notice('Site lists and live checks stay private. Save this analysis in Workspace instead.');return;}
+    const url=new URL(location.pathname,location.origin);
+    url.searchParams.set('view','1');url.searchParams.set('revision',version.revision.slice(0,12));
+    for(const c of publicFields){
+      const v=c.type==='checkbox'?Number(c.checked):c.value;
+      if(c.id==='term'&&v&&!data.proteins.some(p=>[p.id,p.gene].includes(v.toUpperCase()))){
+        notice('Clear free text before sharing. Public gene symbols and accessions are supported.');return;
+      }
+      if(c.id==='seed'&&!data.sites.some(r=>key(r)===v.toUpperCase().trim())){notice('Choose a verified reference site.');return;}
+      if(!c.checkValidity()){notice('Check the selected thresholds.');return;}
+      if(String(v)!=='')url.searchParams.set(c.id,v);
+    }
+    try{await navigator.clipboard.writeText(url.href);notice('Public analysis link copied.');}
+    catch{notice('Copy this link · '+url.href);}
+  };
   let data,version,worker,settle,revision=0;
   function reset(){
     revision++;
@@ -116,7 +140,7 @@
     let timedOut=false;
     cancel.hidden=false;
     try{
-      worker=new Worker('/static/js/atlas-contact-worker.js?v=48d97d1eef773fef');
+      worker=new Worker('/static/js/atlas-contact-worker.js?v=7132161f4bbfd6f9');
       for(const r of rows){
         if(timedOut){add(log,'p',key(r)+' · not measured before the time limit');continue;}
         if(!r.pdb.length)add(log,'p',key(r)+' · no confirmed residue coordinates');
@@ -180,13 +204,13 @@
     }
     if(controls.some(c=>c.type==='number'&&(!c.value||!c.checkValidity())))throw Error('Check the integer thresholds and allowed ranges.');
     if(s.interface&&rows.length>10)throw Error('Choose a single species or narrow to ten entries.');
-    rows=rows.filter(r=>{
-      const strong=r.identity!=null&&r.identity>=Number(s.minIdentity)&&r.aligned>=Number(s.minAligned);
-      return (!s.multiple||r.papers>=Number(s.minPapers))&&(!s.conserved||strong)&&(!s.resolved||r.pdb.length)&&
-        (!s.cluster||r.ptms>=Number(s.minPTMs))&&(!s.shared||r.near?.some(([n])=>n===0))&&
-        (!s.rare||(r.papers>0&&r.papers<=Number(s.maxPapers)&&(strong||r.pdb.length)))&&(!s.condition||r.variants?.length);
-    });
-    return {rows:sort(rows,s.sort),summary:rows.length+(rows.length===1?' site entry meets the local filters.':' site entries meet the local filters.')+(missed?' '+missed+' inputs outside this selection.':'')};
+    const changes={};
+    if(s.sensitivity&&!s.interface&&(s.conserved||s.rare)){
+      for(const threshold of [Math.max(0,+s.minIdentity-10),Math.min(100,+s.minIdentity+10)])
+        changes[threshold]=rows.filter(r=>CandidateTools.accepts(r,s,r.papers,threshold)).length;
+    }
+    rows=rows.filter(r=>CandidateTools.accepts(r,s));
+    return {changes,rows:sort(rows,s.sort),summary:rows.length+(rows.length===1?' site entry meets the local filters.':' site entries meet the local filters.')+(missed?' '+missed+' inputs outside this selection.':'')};
   }
   function columns(result,s){
     const cols=[];
@@ -204,6 +228,17 @@
       if(match){
         field('similarity','Mean similarity (%)',undefined,true);
         result.features.forEach((k,i)=>field('similarity_'+k,reasons[k]+' similarity (%)',r=>r.parts[i],true));
+      }
+      if(slug==='candidates'){
+        field('oma','OMA ortholog group');
+        if(s.groupBy!=='all')field('folded','Other group members',r=>list(r.members),true);
+        if(s.sensitivity){
+          field('retention','Supporting PMID omissions passed (%)',undefined,true);
+          field('lowPass','Retained with LTP evidence only',undefined,true);
+          field('lowPmids','Low-throughput PMIDs',r=>list(r.low));
+          field('stricter','Passes higher identity threshold');
+          field('looser','Passes lower identity threshold');
+        }
       }
       if(s.interface)field('contact','Measured protein contact in assembly 1',undefined,true);
       for(const [k,v] of Object.entries(metrics)){
@@ -237,7 +272,7 @@
       if(!selected.length&&type!=='dictionary'){notice('Choose at least one export field.');return;}
       const headers=selected.map(c=>c.name);
       const info={tool:slug,exportedAt:new Date().toISOString(),schema:1,parameters:s,source:version,versions:data.meta,summary:result.summary,
-        fields:headers,dictionary:dict,measurements:result.measurements,methods:$('method').innerText||$('method').textContent,
+        fields:headers,dictionary:dict,measurements:result.measurements,sensitivity:result.sensitivity,identitySweep:result.changes,methods:$('method').innerText||$('method').textContent,
         citations:['https://oglcnac.org/atlas/','https://oglcnac.org/ogt-pin/','https://www.uniprot.org/','https://thebiogrid.org/',
           'https://www.ebi.ac.uk/pdbe/docs/sifts/','https://alphafold.ebi.ac.uk/','https://www.ensembl.org/','https://www.ncbi.nlm.nih.gov/clinvar/'],
         missing:'Null or blank indicates unavailable values. Zero is an observed count. No functional labels are inferred.'};
@@ -253,6 +288,17 @@
   function display(result,s){
     const rows=result.rows;
     notice(result.summary);$('results').hidden=false;
+    if(result.sensitivity){
+      const t=result.sensitivity,box=$('distribution');
+      add(box,'h2','Sensitivity before grouping');
+      add(box,'p',t.ltp+' of '+t.n+' retained using low-throughput papers only. '+(s.conserved||s.rare?
+        'Of the original matches, '+t.looser+' remain at '+t.low+'% identity and '+t.stricter+' at '+t.high+'%.':'Enable conservation or few papers to vary the identity threshold.'));
+      if(Object.keys(result.changes).length)add(box,'p','Reapplying all filters to the original search pool · '+
+        Object.entries(result.changes).map(([pct,n])=>n+' matches at '+pct+'%').join(' · '));
+      const d=detail(box,'Remove one publication at a time · '+t.studies.length+' PMIDs');
+      table(add(d,'div'),['PMID','Atlas sites','Matches citing it','Lost','Retained'],t.studies.map(x=>[
+        c=>link(c,x.id,'/atlas/study/?pmid='+x.id),x.size,x.affected,x.lost,t.n-x.lost]),20);
+    }
     if(bias){
       table($('table'),['Protein','Species','Atlas papers','PIN papers','Unique papers','BioGRID papers','Partners','Band','Group size','Median','Percentile'],rows.map(r=>[
         c=>{const b=add(c,'button',r.id);b.onclick=()=>distribution(r);add(c,'div',r.gene);},
@@ -260,12 +306,14 @@
       if(rows.length)distribution(rows[0]);
     }else{
       const headers=match?['Sequence','Mean (%)',...result.features.map(k=>reasons[k]+' (%)')]:
-        ['Papers','Conservation','pLDDT','PDB','PTM positions','Supporting evidence'];
+        ['Papers','Conservation','pLDDT','PDB','PTM positions',...(s.sensitivity?['Omissions passed','LTP only']:[]),'Supporting evidence'];
       table($('table'),['Site','Species',...headers],rows.map(r=>[
         c=>{link(c,key(r),url(r));add(c,'div',r.gene);},r.species,
         ...(match?[r.window,number(r.similarity),...r.parts.map(number)]:
-          [r.papers,r.identity==null?'—':number(r.identity)+'% ('+r.exact+'/'+r.aligned+')',r.confidence,r.structures,r.ptms,c=>{
-            const d=detail(c,'Details');
+          [r.papers,r.identity==null?'—':number(r.identity)+'% ('+r.exact+'/'+r.aligned+')',r.confidence,r.structures,r.ptms,...(s.sensitivity?[r.retention==null?'—':number(r.retention)+'%',r.lowPass?'Pass':'No']:[]),c=>{
+            const d=detail(c,r.members?.length?'Details · '+r.members.length+' folded':'Details');
+            if(r.members?.length)add(d,'p','Other members · '+list(r.members));
+            if(r.oma)add(d,'p','OMA group '+r.oma);
             add(d,'p',r.window+' · '+r.clear+' unambiguous records · '+r.unique+' unique peptide rows');
             if(r.near?.length)add(d,'p',list(r.near.map(([n,t])=>t+' ('+n+')')));
             if(r.variants?.length)add(d,'p',list(r.variants));
@@ -301,6 +349,7 @@
         if(result.measurements.some(m=>!m.endsWith(' Å')&&!m.endsWith('chain measured')))
           result.summary+=' Coverage incomplete. See the measurement log below.';
       }
+      if(slug==='candidates')CandidateTools.assess(result,s,data.studySizes);
       display(result,s);
     }catch(e){if(token===revision)notice(e.message);}
   };
@@ -320,6 +369,19 @@
       species.dispatchEvent(new Event('input',{bubbles:true}));
     };
     notice((bias?data.proteins:data.sites).length.toLocaleString()+' entries available · '+source.release.name);
-    run.disabled=example.disabled=false;window.dispatchEvent(new Event('analysis-ready'));
+    run.disabled=example.disabled=share.disabled=false;
+    if(params.has('view')&&!location.hash&&!incoming){
+      for(const c of publicFields)if(params.has(c.id)){
+        const v=params.get(c.id);
+        if(c.type==='checkbox')c.checked=v==='1';
+        else if(c.tagName!=='SELECT'||[...c.options].some(o=>o.value===v))c.value=v;
+      }
+      if($('sensitivity')?.checked||($('groupBy')&&$('groupBy').value!=='all'))$('groupBy').closest('details').open=true;
+      species.dispatchEvent(new Event('input',{bubbles:true}));
+      if(params.has('revision')&&params.get('revision')!==version.revision.slice(0,12))
+        add(filters,'p','The data release has changed since this link was created. Results use current data.');
+      run.click();
+    }
+    window.dispatchEvent(new Event('analysis-ready'));
   }catch(e){notice('Evidence index unavailable. Reload to retry.');console.error(e);}
 })();
